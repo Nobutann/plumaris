@@ -31,6 +31,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
     lock = useRef(false)
   const gesture = useRef<{ x: number; y: number; axis: 'x' | 'y' | null; id: number } | null>(null)
   const [dx, setDx] = useState(0)
+  const dragged = useRef(false)
   const card = useRef<HTMLDivElement>(null)
   const load = useCallback((cursor: string | null) => {
     requestRef.current?.abort()
@@ -116,8 +117,17 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
   }
   const current = pets[0]
   function down(e: PointerEvent<HTMLDivElement>) {
-    if (!e.isPrimary || e.button !== 0 || !current || busy || (e.target as Element).closest('button'))
+    const target = e.target as Element
+    if (
+      !e.isPrimary ||
+      e.button !== 0 ||
+      !current ||
+      busy ||
+      !e.currentTarget.contains(target) ||
+      target.closest('button:not(.p-zoom-trigger)')
+    )
       return
+    dragged.current = false
     gesture.current = { x: e.clientX, y: e.clientY, axis: null, id: e.pointerId }
   }
   function move(e: PointerEvent<HTMLDivElement>) {
@@ -126,6 +136,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
     const x = e.clientX - g.x,
       y = e.clientY - g.y
     if (!g.axis && Math.max(Math.abs(x), Math.abs(y)) > 7) {
+      dragged.current = true
       g.axis = Math.abs(x) > 1.15 * Math.abs(y) ? 'x' : 'y'
       if (g.axis === 'x') e.currentTarget.setPointerCapture(e.pointerId)
     }
@@ -212,6 +223,12 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
           <div
             className="p-swipe"
             ref={card}
+            onClickCapture={(e) => {
+              if (dragged.current && e.detail > 0 && (e.target as Element).closest('.p-zoom-trigger')) {
+                e.preventDefault()
+                e.stopPropagation()
+              }
+            }}
             onPointerDown={down}
             onPointerMove={move}
             onPointerUp={(e) => end(e)}
@@ -255,16 +272,14 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
         <div className="p-grid">
           {pets.map((p, i) => (
             <article className="p-tile" key={p.id}>
-              <button
-                className="p-tile-photo"
-                aria-label={'Ver detalhes de ' + p.name}
-                onClick={() => open('details', p)}
-              >
+              <div className="p-tile-photo">
                 <PetPhoto pet={p} small first={i === 0} />
-              </button>
+              </div>
               <div className="p-tile-info">
-                <h2>
-                  <button onClick={() => open('details', p)}>{p.name}</button>
+                <h2 aria-label={p.name}>
+                  <button aria-label={'Ver detalhes de ' + p.name} onClick={() => open('details', p)}>
+                    {p.name}
+                  </button>
                 </h2>
                 <p>
                   {age(p.birthDate)} · {sizeLabel(p.size)}

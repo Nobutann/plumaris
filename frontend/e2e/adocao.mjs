@@ -106,6 +106,14 @@ try {
     'Apartamento: cadastro em duas etapas, ajustes de espécie/porte, volta preservada, todas as páginas pequenas antes das médias.',
   )
   const first = items[0]
+  const cardPhoto = button('Ampliar foto de ' + first.name)
+  await cardPhoto.focus()
+  await page.keyboard.press('Enter')
+  const viewer = page.locator('.p-lightbox[open]')
+  await viewer.waitFor()
+  await page.keyboard.press('Escape')
+  await viewer.waitFor({ state: 'hidden' })
+  assert.ok(await cardPhoto.evaluate((el) => el === document.activeElement))
   const responses = []
   page.on('response', async (r) => {
     if (r.url().includes('/api/') && r.headers()['content-type']?.includes('json')) {
@@ -249,6 +257,12 @@ try {
   const newPet = mine[0]
   assert.equal(newPet.weight, null)
   assert.equal(newPet.photos.length, 2)
+  await button('Ampliar foto de ' + newPet.name).click()
+  await viewer.getByText('Foto 1 de 2').waitFor()
+  await page.keyboard.press('ArrowRight')
+  await viewer.getByText('Foto 2 de 2').waitFor()
+  await viewer.getByRole('button', { name: 'Fechar' }).click()
+  await viewer.waitFor({ state: 'hidden' })
   const thumb = await api('/fotos/' + newPet.id + '/1?width=420')
   assert.ok(thumb.ok())
   assert.ok((await thumb.body()).byteLength < 90000)
@@ -278,6 +292,16 @@ try {
   const gallery = page.getByRole('dialog')
   await gallery.getByRole('button', { name: 'Próxima foto' }).click()
   await gallery.getByText('2 de 2', { exact: true }).waitFor()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await gallery.getByRole('button', { name: 'Ampliar foto de ' + newPet.name }).click()
+  await viewer.getByText('Foto 2 de 2').waitFor()
+  assert.equal(await viewer.evaluate((el) => el.getAnimations({ subtree: true }).length), 0)
+  await page.keyboard.press('ArrowLeft')
+  await viewer.getByText('Foto 1 de 2').waitFor()
+  await page.keyboard.press('Escape')
+  await viewer.waitFor({ state: 'hidden' })
+  await gallery.getByText('1 de 2', { exact: true }).waitFor()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   assert.equal(await gallery.getByText('Peso', { exact: true }).count(), 0)
   await page.keyboard.press('Escape')
   assert.ok(Math.abs((await page.evaluate(() => window.scrollY)) - scroll) < 3)

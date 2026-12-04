@@ -5,6 +5,7 @@ import type { Species } from '../types'
 import { age, loadBreeds, message, send, useLoad } from './model'
 import type { Pet } from './model'
 import { ErrorBox, Modal, PetPhoto } from './Shared'
+import { PhotoZoom } from '../components/PhotoZoom'
 
 async function prepare(file: File) {
   const bitmap = await createImageBitmap(file)
@@ -100,7 +101,16 @@ function Intake({ saved, close }: { saved: () => void; close: () => void }) {
           <div className="p-uploads">
             {photos.map((p, i) => (
               <div key={i}>
-                <img width="110" height="100" src={p} alt={'Prévia da foto ' + (i + 1)} />
+                <PhotoZoom
+                  name="animal em cadastro"
+                  index={i}
+                  count={photos.length}
+                  renderPhoto={(n) => (
+                    <img src={photos[n]} alt={'Foto ' + (n + 1) + ' do animal em cadastro'} />
+                  )}
+                >
+                  <img width="110" height="100" src={p} alt={'Prévia da foto ' + (i + 1)} />
+                </PhotoZoom>
                 <button
                   type="button"
                   onClick={() => setPhotos(photos.filter((_, j) => j !== i))}

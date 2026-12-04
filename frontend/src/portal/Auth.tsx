@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Brand, ErrorBox } from './Shared'
+import { PhotoZoom } from '../components/PhotoZoom'
 import { PreferenceFields } from './PreferenceFields'
 import { emptyPref, message, send } from './model'
 import type { User } from './model'
@@ -176,15 +177,21 @@ export default function Auth({ onEnter }: { onEnter: (user: User) => void }) {
         </div>
       </section>
       <figure className="p-auth-photo">
-        <picture>
-          <source media="(min-width: 761px)" srcSet="/fotos/capa-yumi.webp" />
-          <img
-            src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
-            width="651"
-            height="1000"
-            alt="Yumí, gata de olhos azuis da Casa Pamala"
-          />
-        </picture>
+        <PhotoZoom
+          name="Yumí"
+          className="p-zoom-cover"
+          renderPhoto={() => <img src="/fotos/capa-yumi.webp" alt="Yumí, da Casa Pamala" />}
+        >
+          <picture>
+            <source media="(min-width: 761px)" srcSet="/fotos/capa-yumi.webp" />
+            <img
+              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+              width="651"
+              height="1000"
+              alt="Yumí, gata de olhos azuis da Casa Pamala"
+            />
+          </picture>
+        </PhotoZoom>
         <figcaption>
           <span>Gata · Casa Pamala</span>
           <strong>Yumí</strong>

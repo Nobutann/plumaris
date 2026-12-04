@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { LogoMark } from '../components/Brand'
+import { PhotoZoom } from '../components/PhotoZoom'
 import { sizeLabel, speciesLabel } from '../format'
 import { age } from './model'
 import type { Pet } from './model'
@@ -95,11 +96,15 @@ export function PetPhoto({
   index = 0,
   small = false,
   first = false,
+  expandable = true,
+  onIndexChange,
 }: {
   pet: Pet
   index?: number
   small?: boolean
   first?: boolean
+  expandable?: boolean
+  onIndexChange?: (index: number) => void
 }) {
   const photo = pet.photos[index]
   const width = small ? 420 : 900
@@ -118,7 +123,7 @@ export function PetPhoto({
   const [failed, setFailed] = useState<string[]>([])
   const src = [local, derivative].find((candidate) => candidate && !failed.includes(candidate))
   if (!src) return <div className="p-no-photo">Foto indisponível</div>
-  return (
+  const image = (
     <img
       className="p-photo"
       width={small ? 420 : 900}
@@ -131,12 +136,25 @@ export function PetPhoto({
       onError={() => setFailed((previous) => [...previous, src])}
     />
   )
+  if (!expandable) return image
+  return (
+    <PhotoZoom
+      name={pet.name}
+      className="p-zoom-fill"
+      count={pet.photos.length}
+      index={index}
+      onIndexChange={onIndexChange}
+      renderPhoto={(i) => <PetPhoto pet={pet} index={i} first expandable={false} />}
+    >
+      {image}
+    </PhotoZoom>
+  )
 }
 export function Gallery({ pet, first = false }: { pet: Pet; first?: boolean }) {
   const [index, setIndex] = useState(0)
   return (
     <div className="p-gallery">
-      <PetPhoto pet={pet} index={index} first={first} />
+      <PetPhoto pet={pet} index={index} first={first} onIndexChange={setIndex} />
       {pet.photos.length > 1 && (
         <div className="p-gallery-nav">
           <button
