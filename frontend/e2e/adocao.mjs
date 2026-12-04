@@ -12,6 +12,7 @@ const password = (await readFile(join(root, 'acessos-locais.txt'), 'utf8'))
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 const context = await browser.newContext({
   viewport: { width: 360, height: 800 },
+  hasTouch: true,
   locale: 'pt-BR',
   permissions: ['clipboard-read', 'clipboard-write'],
 })
@@ -136,7 +137,7 @@ try {
     await page.evaluate(() => document.activeElement.textContent),
     'Ver detalhes de ' + first.name,
   )
-  let box = await page.locator('.p-swipe').boundingBox()
+  const box = await cardPhoto.boundingBox()
   const x = box.x + box.width * 0.45,
     y = box.y + box.height * 0.5
   await page.mouse.move(x, y)
@@ -144,9 +145,14 @@ try {
   await page.mouse.move(x + 15, y + 2, { steps: 3 })
   await page.mouse.up()
   assert.equal(await page.locator('dialog[open]').count(), 0)
-  await page.mouse.move(x, y)
+  const heading = page.locator('.p-feature h2')
+  await heading.scrollIntoViewIfNeeded()
+  const titleBox = await heading.boundingBox()
+  const titleX = titleBox.x + 25, titleY = titleBox.y + titleBox.height / 2
+  await page.mouse.move(titleX, titleY)
   await page.mouse.down()
-  await page.mouse.move(x + 125, y + 3, { steps: 7 })
+  await page.mouse.move(titleX + 110, titleY + 3, { steps: 7 })
+  assert.ok((await heading.boundingBox()).x > titleBox.x + 50, 'O cartão inteiro acompanha o arraste pelo nome')
   await page.mouse.up()
   await button('Confirmar interesse').waitFor()
   privacy(responses)
@@ -170,6 +176,40 @@ try {
     api('/descoberta/' + first.id + '/interesse', 'put'),
   ])
   assert.ok(repeated.every((r) => r.ok()))
+  const passed = (await all())[0]
+  const photo = button('Ampliar foto de ' + passed.name)
+  await photo.scrollIntoViewIfNeeded()
+  const touchBox = await photo.boundingBox()
+  const startX = Math.round(touchBox.x + touchBox.width * 0.7)
+  const startY = Math.round(touchBox.y + touchBox.height * 0.5)
+  const cdp = await context.newCDPSession(page)
+  async function touchDrag(distance, end = 'touchEnd') {
+    const point = (dx) => [{ x: startX + dx, y: startY }]
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(0) })
+    for (let step = 1; step <= 6; step++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(distance * step / 6) })
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: end, touchPoints: [] })
+  }
+  const decisions = []
+  page.on('request', (request) => {
+    if (request.method() === 'PUT' && /\/(interesse|passar)$/.test(request.url())) decisions.push(request.url())
+  })
+  await touchDrag(110, 'touchCancel')
+  assert.equal(await heading.innerText(), passed.name)
+  assert.equal(await page.locator('dialog[open]').count(), 0)
+  await touchDrag(110)
+  await button('Confirmar interesse').waitFor()
+  await button('Voltar').click()
+  assert.equal(await heading.innerText(), passed.name)
+  assert.equal(decisions.length, 0)
+  await touchDrag(-110)
+  await page.waitForFunction((name) => document.querySelector('.p-feature h2')?.textContent !== name, passed.name)
+  assert.deepEqual(decisions, [url + '/api/descoberta/' + passed.id + '/passar'])
+  assert.ok(!(await all()).some((p) => p.id === passed.id))
+  assert.equal(await page.locator('dialog[open]').count(), 0)
+  await cdp.detach()
+  note('Arraste pelo nome com mouse e pela foto com toque: gostar, cancelar e passar um único animal.')
   await button('Grade').click()
   const second = (await all()).find((p) => p.centerId !== first.centerId)
   const tile = page
