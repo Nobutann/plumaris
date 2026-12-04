@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { LogoMark } from '../components/Brand'
 import { PhotoZoom } from '../components/PhotoZoom'
+import { SunIcon, MoonIcon } from '../components/ui'
+import { useTheme } from '../theme'
 import { sizeLabel, speciesLabel } from '../format'
 import { age } from './model'
 import type { Pet } from './model'
@@ -13,6 +15,24 @@ export function Brand() {
       <LogoMark className="size-10" />
       <span>Plumaris</span>
     </div>
+  )
+}
+export function ThemeButton() {
+  const [theme, choose] = useTheme()
+  const dark = theme === 'dark'
+  const Icon = dark ? SunIcon : MoonIcon
+  const label = dark ? 'Ativar modo claro' : 'Ativar modo escuro'
+  return (
+    <button
+      type="button"
+      className="p-theme-button"
+      title={label}
+      aria-label={label}
+      onClick={() => choose(dark ? 'light' : 'dark')}
+    >
+      <Icon className="size-5" />
+      <span>{dark ? 'Modo claro' : 'Modo escuro'}</span>
+    </button>
   )
 }
 export function ErrorBox({ text, retry }: { text: string; retry?: () => void }) {

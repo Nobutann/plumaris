@@ -1,14 +1,16 @@
 /* A pluma e o verde-musgo vêm da marca original. O papel claro enquadra as fotografias. */
 .p-app,
 .p-wait {
-  --forest: #254739;
-  --leaf: #46685b;
-  --ink: #20362d;
-  --muted: #546359;
-  --line: #d4d9cc;
-  --paper: #fcfcf6;
-  --lime: #dce8ab;
-  color-scheme: light;
+  --forest: light-dark(#254739, var(--color-link));
+  --leaf: light-dark(#46685b, var(--color-sky));
+  --ink: light-dark(#20362d, var(--color-ink));
+  --muted: light-dark(#546359, var(--color-muted));
+  --line: light-dark(#d4d9cc, var(--color-line-strong));
+  --paper: light-dark(#fcfcf6, var(--color-ground));
+  --surface: light-dark(white, var(--color-paper));
+  --tint: light-dark(#edf1e4, var(--color-track));
+  --action-ink: light-dark(white, var(--color-on-action));
+  --control-edge: light-dark(#9caa98, #71877c);
   background: var(--paper);
   color: var(--ink);
   font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
@@ -50,6 +52,39 @@
   --color-brand: #355845;
   --color-brand-pad: #ecf0ca;
   --color-brand-shade: #c9d39c;
+}
+.p-auth-bar,
+.p-theme-button {
+  display: flex;
+  align-items: center;
+}
+.p-auth-bar {
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.p-theme-button {
+  flex: none;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 2rem;
+  color: var(--forest);
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+.p-theme-button:hover {
+  background: var(--tint);
+}
+@media (max-width: 600px) {
+  .p-bar .p-theme-button {
+    padding: 0;
+  }
+  .p-bar .p-theme-button span {
+    display: none;
+  }
 }
 .p-auth {
   min-height: 100dvh;
@@ -151,9 +186,9 @@
 .p-app :is(input:not([type='radio'], [type='checkbox'], [type='file']), select, textarea) {
   width: 100%;
   min-width: 0;
-  background: #fff;
-  color: #233a2e;
-  border: 1px solid #aeb8a8;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--control-edge);
   border-radius: 0.55rem;
   padding: 0.7rem 0.82rem;
   min-height: 2.9rem;
@@ -161,15 +196,15 @@
   font-weight: 400;
 }
 .p-app input::placeholder {
-  color: #647063;
+  color: var(--muted);
 }
 .p-app select:disabled {
-  background: #edf0e8;
-  color: #596653;
+  background: var(--tint);
+  color: var(--muted);
 }
 .p-app :is(button, input, select, textarea, a):focus-visible,
 .p-pickers label:focus-within {
-  outline: 3px solid #4e6634;
+  outline: 3px solid light-dark(#4e6634, var(--color-sky-strong));
   outline-offset: 3px;
 }
 .p-app button {
@@ -195,19 +230,19 @@
 }
 .p-primary {
   background: var(--forest);
-  color: white;
+  color: var(--action-ink);
   border: 1px solid var(--forest);
 }
 .p-primary:hover {
-  background: #163629;
+  background: light-dark(#163629, var(--color-link-strong));
 }
 .p-outline {
   background: transparent;
   color: var(--forest);
-  border: 1px solid #9caa98;
+  border: 1px solid var(--control-edge);
 }
 .p-outline:hover {
-  background: #edf1e4;
+  background: var(--tint);
 }
 .p-full {
   width: 100%;
@@ -216,7 +251,7 @@
 .p-error button,
 .p-uploads button {
   font-weight: 650;
-  color: #34513b;
+  color: var(--forest);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   min-height: 2.3rem;
@@ -239,7 +274,7 @@
   top: 0;
   bottom: 0;
   font-size: 0.85rem;
-  color: #41563f;
+  color: var(--forest);
 }
 .p-auth-alt {
   display: flex;
@@ -281,11 +316,11 @@
 }
 .p-options label:has(:checked) {
   border-color: var(--leaf);
-  background: #edf2e4;
+  background: var(--tint);
 }
 .p-app input[type='radio'],
 .p-app input[type='checkbox'] {
-  accent-color: #34513b;
+  accent-color: var(--forest);
   width: 1rem;
   height: 1rem;
 }
@@ -309,9 +344,9 @@
   display: grid;
   justify-items: start;
   gap: 0.25rem;
-  color: #762e25;
-  background: #fff1e9;
-  border-left: 3px solid #98422d;
+  color: light-dark(#762e25, var(--color-danger-ink));
+  background: light-dark(#fff1e9, var(--color-danger-soft));
+  border-left: 3px solid light-dark(#98422d, var(--color-danger));
   padding: 0.7rem 1rem;
   margin: 0.6rem 0;
 }
@@ -363,7 +398,7 @@
   border: 1px solid var(--line);
   padding: 0.2rem;
   border-radius: 100px;
-  background: #edf0e5;
+  background: var(--tint);
   margin: 0 0 1.45rem;
 }
 .p-mode button {
@@ -375,7 +410,7 @@
 }
 .p-mode button[aria-pressed='true'] {
   background: var(--forest);
-  color: white;
+  color: var(--action-ink);
 }
 .p-feed-tools {
   display: flex;
@@ -394,7 +429,7 @@
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   border: 1px solid var(--line);
-  background: #f0f2e6;
+  background: light-dark(#f0f2e6, var(--color-paper));
   border-radius: 1.2rem;
   overflow: clip;
   max-width: 55rem;
@@ -407,7 +442,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: #e2e7d8;
+  background: light-dark(#e2e7d8, var(--color-track));
   overflow: hidden;
 }
 .p-feature .p-gallery {
@@ -422,7 +457,7 @@
 .p-no-photo {
   display: grid;
   place-items: center;
-  color: #4f614f;
+  color: var(--muted);
   min-height: 5rem;
 }
 .p-gallery-nav {
@@ -706,7 +741,7 @@
   margin-top: 0.5rem;
 }
 .p-shelter-note {
-  border-top: 1px solid #c9d2bf;
+  border-top: 1px solid var(--line);
   padding-top: 1.05rem;
 }
 .p-shelter-note :is(small, strong) {
@@ -740,7 +775,7 @@
   border: 1px solid var(--line);
   border-radius: 0.85rem;
   overflow: hidden;
-  background: white;
+  background: var(--surface);
 }
 .p-tile-photo {
   aspect-ratio: 5/4;
@@ -768,7 +803,7 @@
   padding: 2rem;
   max-width: 44rem;
   border: 1px solid var(--line);
-  background: #f1f3e9;
+  background: var(--tint);
   border-radius: 1rem;
 }
 .p-empty h2 {
@@ -834,7 +869,7 @@
   display: grid;
   gap: 0.4rem;
   padding: 1rem;
-  background: #e8efdb;
+  background: light-dark(#e8efdb, var(--color-sky-soft));
   border-radius: 0.6rem;
   margin: 1.2rem 0;
 }
@@ -890,7 +925,7 @@
   align-items: end;
   flex-wrap: wrap;
   gap: 0.8rem;
-  background: #edf1e4;
+  background: var(--tint);
   border-radius: 0.8rem;
   padding: 1rem;
   margin: 1rem 0;

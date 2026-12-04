@@ -1,9 +1,10 @@
 import { lazy, Suspense, useState } from 'react'
 import { request } from './api'
 import Auth from './portal/Auth'
-import { Brand, ErrorBox } from './portal/Shared'
+import { Brand, ErrorBox, ThemeButton } from './portal/Shared'
 import { message, send, useLoad } from './portal/model'
 import type { User } from './portal/model'
+import { ThemeContext, useThemePreference } from './theme'
 import './portal/portal.css'
 
 const Discovery = lazy(() => import('./portal/Discovery'))
@@ -12,6 +13,14 @@ const Admin = lazy(() => import('./portal/Admin'))
 const session = async (signal: AbortSignal) =>
   (await request<User | undefined>('/conta', { signal })) ?? null
 export default function Portal() {
+  const theme = useThemePreference()
+  return (
+    <ThemeContext.Provider value={theme}>
+      <Session />
+    </ThemeContext.Provider>
+  )
+}
+function Session() {
   const [version, setVersion] = useState(0),
     [local, setLocal] = useState<User | null | undefined>(undefined),
     [error, setError] = useState('')
@@ -40,6 +49,7 @@ export default function Portal() {
         <Brand />
         <div>
           <span>{user.name}</span>
+          <ThemeButton />
           <button
             className="p-link"
             onClick={async () => {
