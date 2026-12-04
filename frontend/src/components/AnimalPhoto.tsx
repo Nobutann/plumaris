@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PhotoZoom } from './PhotoZoom'
 import type { Animal } from '../types'
 
 function parsePhotoUrl(value: string | null) {
@@ -59,15 +60,21 @@ function Photo({ url, name, sizeClass, showStatus }: {
 
   if (source) {
     return (
-      <img
-        key={source}
-        src={source}
-        alt={`Foto de ${name}`}
-        className={`${sizeClass} shrink-0 rounded-lg bg-track object-cover ring-1 ring-line`}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        onError={() => setSourceIndex(sourceIndex + 1)}
-      />
+      <PhotoZoom
+        name={name}
+        className="shrink-0"
+        renderPhoto={() => <img src={source} alt={name} referrerPolicy="no-referrer" />}
+      >
+        <img
+          key={source}
+          src={source}
+          alt={`Foto de ${name}`}
+          className={`${sizeClass} shrink-0 rounded-lg bg-track object-cover ring-1 ring-line`}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setSourceIndex(sourceIndex + 1)}
+        />
+      </PhotoZoom>
     )
   }
 
