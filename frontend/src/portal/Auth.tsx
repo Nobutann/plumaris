@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Brand, ErrorBox } from './Shared'
+import { Brand, ErrorBox, ThemeButton } from './Shared'
 import { PhotoZoom } from '../components/PhotoZoom'
 import { PreferenceFields } from './PreferenceFields'
 import { emptyPref, message, send } from './model'
@@ -64,7 +64,10 @@ export default function Auth({ onEnter }: { onEnter: (user: User) => void }) {
   return (
     <main className="p-auth">
       <section className="p-auth-content">
-        <Brand />
+        <div className="p-auth-bar">
+          <Brand />
+          <ThemeButton />
+        </div>
         <div className="p-auth-form">
           {signup && (
             <p className="p-kicker">{step === 'account' ? 'Cadastro · 1 de 2' : 'Cadastro · 2 de 2'}</p>

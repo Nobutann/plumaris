@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark'
 
@@ -28,7 +28,7 @@ function applyTheme(theme: Theme) {
 }
 
 /** Tema escolhido pelo usuário; sem escolha salva, segue a preferência do sistema. */
-export function useTheme() {
+export function useThemePreference() {
   const [theme, setTheme] = useState<Theme>(() => storedTheme() ?? systemTheme())
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function useTheme() {
       if (!storedTheme()) setTheme(systemTheme())
     }
     function followOtherTabs(event: StorageEvent) {
-      if (event.key === storageKey) setTheme(storedTheme() ?? systemTheme())
+      if (event.key === storageKey || event.key === null) setTheme(storedTheme() ?? systemTheme())
     }
     query.addEventListener('change', followSystem)
     window.addEventListener('storage', followOtherTabs)
@@ -61,4 +61,12 @@ export function useTheme() {
   }
 
   return [theme, chooseTheme] as const
+}
+
+export const ThemeContext = createContext<ReturnType<typeof useThemePreference> | null>(null)
+
+export function useTheme() {
+  const value = useContext(ThemeContext)
+  if (!value) throw new Error('Tema da interface indisponível')
+  return value
 }
