@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 public record AnimalPhoto(byte[] content, String contentType) {
 
-    static AnimalPhoto decode(String encoded) {
+    public static AnimalPhoto decode(String encoded) {
         try {
             byte[] content = Base64.getDecoder().decode(encoded);
             try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(content))) {

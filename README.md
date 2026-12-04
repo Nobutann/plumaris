@@ -1,6 +1,8 @@
 # Plumaris
 
-**v1.0.0 · Primeira versão oficial**
+**Experiência de adoção · revisão local**
+
+Nesta máquina, abra [o Plumaris local](http://127.0.0.1:5173/). Os perfis de demonstração estão em `acessos-locais.txt`, na raiz do clone. O roteiro de revisão reúne as verificações, a pesquisa de interface e as medições. [Revisão da experiência de adoção](REVISAO.md)
 
 O Plumaris reúne os registros de cães e gatos, dos centros que os acolhem e das preferências das pessoas interessadas em adotar. Com esses dados, é possível consultar animais disponíveis, encontrar candidatos que atendam às preferências de um usuário e acompanhar a oferta e os interesses em adoção.
 
@@ -10,10 +12,7 @@ O backend é uma API REST em Java 21 com Spring Boot 4.1.1. Ele acessa o MySQL 8
 
 Tenha Git, Docker em execução com [Docker Compose](https://docs.docker.com/compose/install/), acesso à internet para baixar imagens e dependências e as portas locais `5173`, `8080` e `3307` livres. Os containers fornecem Java, Maven via Wrapper, Node.js 24, npm e MySQL.
 
-```bash
-git clone --branch v1.0.0 https://github.com/Nobutann/plumaris.git
-cd plumaris
-```
+Execute os comandos no clone, na branch local `feat/experiencia-adocao`. Nesta máquina, `iniciar-revisao.ps1` também inicia o ambiente nativo de revisão já preparado.
 
 Na raiz, ao lado de [compose.yaml](compose.yaml), crie um arquivo `.env` com duas senhas. Use valores próprios no lugar dos exemplos. O Git ignora esse arquivo.
 
@@ -62,6 +61,15 @@ Na primeira inicialização com o diretório de dados vazio, o MySQL cria o banc
 | 5 | [07_funcoes.sql](database/07_funcoes.sql) | Funções de prioridade e compatibilidade |
 | 6 | [08_procedimentos.sql](database/08_procedimentos.sql) | Procedimentos de adoção e redistribuição |
 | 7 | [09_triggers.sql](database/09_triggers.sql) | Tabela de auditoria e triggers |
+| 8 | [12_experiencia.sql](database/12_experiencia.sql) | Moradias, telefones, administradores, decisões, confirmações, pesos e variantes das fotografias |
+
+Para um volume já preenchido, mantenha o arquivo `.env` correspondente e aplique a migração com o serviço MySQL desse volume em execução. Se o banco for anterior ao upload de fotos, aplique primeiro a migração 10 indicada abaixo.
+
+```powershell
+Get-Content -Raw -Encoding utf8 database/12_experiencia.sql | docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 adocao_bd'
+```
+
+Em uma instalação destinada à demonstração, rode `./demonstracao.ps1` após subir os serviços. O script gera a senha local e as contas dos três perfis. Guarde o arquivo de acessos junto ao clone.
 
 O script combinado [01_criacao_e_insercao.sql](database/01_criacao_e_insercao.sql) fica fora da carga automática. Os arquivos [03_consultas.sql](database/03_consultas.sql), [06_consultas_avancadas.sql](database/06_consultas_avancadas.sql) e os [exemplos de rotinas](database/exemplos/) são para execução manual. Reiniciar com um volume já inicializado mantém o banco como está. O MySQL só aplica automaticamente as alterações nos scripts e nas senhas do `.env` quando inicializa um volume novo. Em um banco existente, aplique as alterações necessárias diretamente no MySQL.
 
@@ -78,6 +86,14 @@ docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql 
 ```
 
 ## Usar a interface
+
+O cadastro público permite entrar como adotante ou casa de adoção. Contas anteriores entram pelo e-mail e pela senha cadastrada. No primeiro acesso de um adotante antigo, a aplicação pede sua moradia. O abrigo pode cadastrar ou atualizar o telefone em **Meus animais → Telefone do abrigo**. A administração é provisionada internamente.
+
+**Cartões** e **Grade** compartilham a fila de animais disponíveis. O adotante pode ajustar as preferências, passar um animal ou escolher **Gostei**. O número do abrigo aparece após **Confirmar interesse**. A ação **Copiar número** usa a área de transferência. No painel geral, a busca e os filtros permitem localizar pessoas, abrigos e animais.
+
+### Gestão e relatórios administrativos
+
+O botão **Gestão e relatórios** no painel do administrador abre as ferramentas existentes.
 
 - **Animais** permite listar, cadastrar, editar e excluir animais. Cada animal pertence a um centro. Se informar uma raça, escolha uma da mesma espécie.
 - **Raças** permite listar, cadastrar, editar e excluir raças por espécie. Ao excluir uma raça, os animais e preferências vinculados ficam sem raça.
@@ -118,6 +134,8 @@ O painel calcula a idade em anos completos na data de referência do MySQL e inf
 ## Referência da API
 
 A API usa JSON com nomes de campos em inglês. A base para chamadas diretas é `http://localhost:8080`.
+
+As rotas administrativas abaixo exigem sessão de administrador. A consulta de raças também serve o cadastro público. A área do adotante usa `/api/descoberta` e `/api/conta/preferencias`. A área do abrigo usa `/api/abrigo`. Ambas usam a identidade da sessão.
 
 ### Cadastros
 

@@ -275,7 +275,7 @@ public class AnimalRepository {
         }
     }
 
-    private static int insertAnimal(Connection connection, AnimalRequest request) throws SQLException {
+    public static int insertAnimal(Connection connection, AnimalRequest request) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS)) {
             bindAnimal(statement, request);
             statement.executeUpdate();
@@ -307,7 +307,7 @@ public class AnimalRepository {
         }
     }
 
-    private static void savePhoto(Connection connection, int id, String photoUrl, AnimalPhoto photo) throws SQLException {
+    public static void savePhoto(Connection connection, int id, String photoUrl, AnimalPhoto photo) throws SQLException {
         if (photoUrl == null && photo == null) {
             return;
         }
