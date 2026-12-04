@@ -1,5 +1,6 @@
 # Arquivos locais e segredos
 .env
+/acessos-locais.txt
 .env.*
 !.env.example
 !.env.sample

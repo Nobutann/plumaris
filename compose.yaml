@@ -16,7 +16,7 @@ services:
       retries: 20
       start_period: 30s
     ports:
-      - "127.0.0.1:3307:3306"
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/01_criacao_tabelas.sql:/docker-entrypoint-initdb.d/01_criacao_tabelas.sql:ro
@@ -26,6 +26,7 @@ services:
       - ./database/07_funcoes.sql:/docker-entrypoint-initdb.d/07_funcoes.sql:ro
       - ./database/08_procedimentos.sql:/docker-entrypoint-initdb.d/08_procedimentos.sql:ro
       - ./database/09_triggers.sql:/docker-entrypoint-initdb.d/09_triggers.sql:ro
+      - ./database/12_experiencia.sql:/docker-entrypoint-initdb.d/12_experiencia.sql:ro
   backend:
     image: plumaris-backend
     build: ./backend
@@ -37,7 +38,7 @@ services:
       DB_USERNAME: plumaris
       DB_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${API_PORT:-8080}:8080"
   frontend:
     image: plumaris-frontend
     build: ./frontend
@@ -47,7 +48,7 @@ services:
       API_PROXY_TARGET: http://backend:8080
       VITE_WATCH_POLLING: "true"
     ports:
-      - "127.0.0.1:5173:5173"
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
     volumes:
       - ./frontend:/app
       - frontend_node_modules:/app/node_modules

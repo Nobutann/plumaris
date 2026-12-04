@@ -30,6 +30,7 @@ public class BreedController {
     }
 
     @GetMapping
+    @br.org.plumaris.adocao.portal.Access("Publico")
     public List<BreedResponse> findAll() {
         return breedRepository.findAll();
     }

@@ -1,0 +1,122 @@
+{
+  "https://images.dog.ceo/breeds/mix/luis.jpg": {
+    "slug": "1-thor",
+    "local": false
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Labrador_on_Quantock_%282175262184%29.jpg/330px-Labrador_on_Quantock_%282175262184%29.jpg": {
+    "slug": "2-mel",
+    "local": true
+  },
+  "https://images.dog.ceo/breeds/retriever-golden/n02099601_7803.jpg": {
+    "slug": "3-bob",
+    "local": false
+  },
+  "https://images.dog.ceo/breeds/poodle-toy/n02113624_9828.jpg": {
+    "slug": "4-luna",
+    "local": false
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Beagle_600.jpg/330px-Beagle_600.jpg": {
+    "slug": "5-max",
+    "local": true
+  },
+  "https://images.dog.ceo/breeds/bulldog-french/n02108915_720.jpg": {
+    "slug": "6-nina",
+    "local": false
+  },
+  "https://images.dog.ceo/breeds/german-shepherd/n02106662_3781.jpg": {
+    "slug": "7-rex",
+    "local": false
+  },
+  "https://images.dog.ceo/breeds/shihtzu/zoi_5.jpg": {
+    "slug": "8-lola",
+    "local": false
+  },
+  "https://images.dog.ceo/breeds/terrier-yorkshire/n02094433_9618.jpg": {
+    "slug": "9-toby",
+    "local": false
+  },
+  "https://images.dog.ceo/breeds/dachshund/dachshund-3.jpg": {
+    "slug": "10-maya",
+    "local": false
+  },
+  "https://images.dog.ceo/breeds/boxer/n02108089_530.jpg": {
+    "slug": "11-billy",
+    "local": false
+  },
+  "https://images.dog.ceo/breeds/collie-border/n02106166_2419.jpg": {
+    "slug": "12-amora",
+    "local": false
+  },
+  "https://images.dog.ceo/breeds/rottweiler/n02106550_7393.jpg": {
+    "slug": "13-zeus",
+    "local": false
+  },
+  "https://images.dog.ceo/breeds/chihuahua/n02085620_2887.jpg": {
+    "slug": "14-bela",
+    "local": false
+  },
+  "https://images.dog.ceo/breeds/mix/cman2.jpg": {
+    "slug": "15-fred",
+    "local": false
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Cat_November_2010-1a.jpg/330px-Cat_November_2010-1a.jpg": {
+    "slug": "16-mia",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Siamese_cat_Vaillante.JPG/330px-Siamese_cat_Vaillante.JPG": {
+    "slug": "17-simba",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Persialainen.jpg/330px-Persialainen.jpg": {
+    "slug": "18-lili",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/M%C3%A2le_Black_Silver_Blotched_Tabby.jpeg/330px-M%C3%A2le_Black_Silver_Blotched_Tabby.jpeg": {
+    "slug": "19-tom",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Ragdoll_from_Gatil_Ragbelas.jpg/330px-Ragdoll_from_Gatil_Ragbelas.jpg": {
+    "slug": "20-nala",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Paintedcats_Red_Star_standing.jpg/330px-Paintedcats_Red_Star_standing.jpg": {
+    "slug": "21-chico",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Sphynx_-_cat._img_031.jpg/330px-Sphynx_-_cat._img_031.jpg": {
+    "slug": "22-frida",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Mystica_from_British_Empire_Cattery.jpg/330px-Mystica_from_British_Empire_Cattery.jpg": {
+    "slug": "23-oliver",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Jewelkatz_Romeo_Of_Stalker-Bars.jpg/330px-Jewelkatz_Romeo_Of_Stalker-Bars.jpg": {
+    "slug": "24-pandora",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Gustav_chocolate.jpg/330px-Gustav_chocolate.jpg": {
+    "slug": "25-salem",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Turkish_Angora_in_Ankara_Zoo_%28AO%C3%87%29.JPG/330px-Turkish_Angora_in_Ankara_Zoo_%28AO%C3%87%29.JPG": {
+    "slug": "26-jade",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/British_burmese_-_Andel_Alois_at_Cat_show.JPG/330px-British_burmese_-_Andel_Alois_at_Cat_show.JPG": {
+    "slug": "27-bento",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Samiha%27s_Siberian_cat_Moon_Pie.jpg/330px-Samiha%27s_Siberian_cat_Moon_Pie.jpg": {
+    "slug": "28-pipoca",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Russian_blue_kitten_%28cropped%29.jpg/330px-Russian_blue_kitten_%28cropped%29.jpg": {
+    "slug": "29-theo",
+    "local": true
+  },
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Socks_the_Cat.jpg/330px-Socks_the_Cat.jpg": {
+    "slug": "30-kiara",
+    "local": true
+  }
+}

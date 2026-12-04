@@ -1,7 +1,16 @@
 spring:
+  mvc:
+    problemdetails:
+      enabled: true
   application:
     name: adocao
 database:
   url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/adocao_bd}
   username: ${DB_USERNAME:root}
   password: ${DB_PASSWORD}
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: strict
