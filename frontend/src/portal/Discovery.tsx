@@ -32,7 +32,6 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
   const gesture = useRef<{ x: number; y: number; axis: 'x' | 'y' | null; id: number } | null>(null)
   const [dx, setDx] = useState(0)
   const dragged = useRef(false)
-  const card = useRef<HTMLDivElement>(null)
   const load = useCallback((cursor: string | null) => {
     requestRef.current?.abort()
     const controller = new AbortController()
@@ -116,21 +115,15 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
     }
   }
   const current = pets[0]
-  function down(e: PointerEvent<HTMLDivElement>) {
+  function down(e: PointerEvent<HTMLElement>) {
     const target = e.target as Element
-    if (
-      !e.isPrimary ||
-      e.button !== 0 ||
-      !current ||
-      busy ||
-      !e.currentTarget.contains(target) ||
-      target.closest('button:not(.p-zoom-trigger)')
-    )
-      return
+    if (!e.isPrimary || e.button !== 0 || !current || lock.current || !e.currentTarget.contains(target)) return
     dragged.current = false
     gesture.current = { x: e.clientX, y: e.clientY, axis: null, id: e.pointerId }
+    // Capturar no alvo original preserva o clique de botões e fotos quando há apenas um toque.
+    target.setPointerCapture(e.pointerId)
   }
-  function move(e: PointerEvent<HTMLDivElement>) {
+  function move(e: PointerEvent<HTMLElement>) {
     const g = gesture.current
     if (!g || e.pointerId !== g.id) return
     const x = e.clientX - g.x,
@@ -138,21 +131,23 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
     if (!g.axis && Math.max(Math.abs(x), Math.abs(y)) > 7) {
       dragged.current = true
       g.axis = Math.abs(x) > 1.15 * Math.abs(y) ? 'x' : 'y'
-      if (g.axis === 'x') e.currentTarget.setPointerCapture(e.pointerId)
     }
     if (g.axis === 'x') setDx(x)
   }
-  function end(e: PointerEvent<HTMLDivElement>, cancel = false) {
+  function end(e: PointerEvent<HTMLElement>, cancel = false) {
     const g = gesture.current
     if (!g || e.pointerId !== g.id) return
     gesture.current = null
     setDx(0)
     const shift = e.clientX - g.x
+    const vertical = e.clientY - g.y
+    const threshold = Math.min(92, e.currentTarget.clientWidth * 0.22)
     if (
       !cancel &&
-      g.axis === 'x' &&
-      Math.abs(shift) > Math.min(95, (card.current?.clientWidth || 320) * 0.23)
+      (g.axis === 'x' || (!g.axis && Math.abs(shift) > Math.abs(vertical) * 1.15)) &&
+      Math.abs(shift) >= threshold
     ) {
+      dragged.current = true
       if (shift > 0) open('confirm', current)
       else void decide(current, false)
     }
@@ -219,12 +214,16 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
       )}
       {loading && <p role="status">Buscando animais…</p>}
       {current && mode === 'cartoes' && (
-        <article className="p-feature" key={current.id}>
-          <div
-            className="p-swipe"
-            ref={card}
+        <div className="p-deck">
+          <p className="p-swipe-hint">
+            <span>← Passar</span> Arraste o cartão <span>Gostei →</span>
+          </p>
+          <article
+            className="p-feature p-swipe"
+            key={current.id}
+            data-dragging={dx !== 0 || undefined}
             onClickCapture={(e) => {
-              if (dragged.current && e.detail > 0 && (e.target as Element).closest('.p-zoom-trigger')) {
+              if (dragged.current && e.detail > 0 && e.currentTarget.contains(e.target as Node)) {
                 e.preventDefault()
                 e.stopPropagation()
               }
@@ -233,40 +232,42 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
             onPointerMove={move}
             onPointerUp={(e) => end(e)}
             onPointerCancel={(e) => end(e, true)}
-            onPointerLeave={(e) => {
-              if (gesture.current?.axis !== 'x') end(e, true)
-            }}
+            onLostPointerCapture={(e) => end(e, true)}
             style={{
-              transform: dx
-                ? 'translateX(' + Math.max(-135, Math.min(135, dx)) + 'px) rotate(' + dx / 65 + 'deg)'
-                : undefined,
-              transition: dx ? 'none' : undefined,
+              transform: dx ? `translateX(${dx}px)` : undefined,
             }}
           >
-            <Gallery pet={current} first />
-          </div>
-          <div className="p-feature-info">
-            <div>
-              <p className="p-kicker">
-                {speciesLabel(current.species)} · {sizeLabel(current.size)}
-              </p>
-              <h2>{current.name}</h2>
-              <p className="p-age">
-                {age(current.birthDate)}
-                {current.breed ? ' · ' + current.breed : ''}
-              </p>
+            <div className="p-swipe-photo">
+              <Gallery pet={current} first />
+              {dx !== 0 && (
+                <span className={'p-swipe-label ' + (dx > 0 ? 'p-like' : 'p-pass')} aria-hidden="true">
+                  {dx > 0 ? '♡ Gostei' : '× Passar'}
+                </span>
+              )}
             </div>
-            <div className="p-shelter-note">
-              <small>Casa de adoção</small>
-              <strong>{current.centerName}</strong>
-              <p>{[current.city, current.neighborhood].filter(Boolean).join(' · ')}</p>
+            <div className="p-feature-info">
+              <div>
+                <p className="p-kicker">
+                  {speciesLabel(current.species)} · {sizeLabel(current.size)}
+                </p>
+                <h2>{current.name}</h2>
+                <p className="p-age">
+                  {age(current.birthDate)}
+                  {current.breed ? ' · ' + current.breed : ''}
+                </p>
+              </div>
+              <div className="p-shelter-note">
+                <small>Casa de adoção</small>
+                <strong>{current.centerName}</strong>
+                <p>{[current.city, current.neighborhood].filter(Boolean).join(' · ')}</p>
+              </div>
+              <button className="p-link" onClick={() => open('details', current)}>
+                Ver detalhes de {current.name}
+              </button>
+              {actions(current)}
             </div>
-            <button className="p-link" onClick={() => open('details', current)}>
-              Ver detalhes de {current.name}
-            </button>
-            {actions(current)}
-          </div>
-        </article>
+          </article>
+        </div>
       )}
       {mode === 'grade' && (
         <div className="p-grid">

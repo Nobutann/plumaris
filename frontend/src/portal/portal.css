@@ -447,12 +447,58 @@
 .p-gallery-nav span {
   font-size: 0.87rem;
 }
+.p-deck {
+  overflow-x: clip;
+}
+.p-swipe-hint {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: clamp(0.75rem, 3vw, 1.75rem);
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.p-swipe-hint span {
+  font-weight: 700;
+  color: var(--forest);
+}
 .p-swipe {
   position: relative;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
+  cursor: grab;
   transition: transform 0.18s ease-out;
+}
+.p-swipe[data-dragging] {
+  transition: none;
+}
+.p-swipe[data-dragging],
+.p-swipe[data-dragging] * {
+  cursor: grabbing;
+}
+.p-swipe-photo {
+  position: relative;
+}
+.p-swipe-label {
+  position: absolute;
+  top: 1rem;
+  padding: 0.4rem 0.85rem;
+  color: white;
+  border: 2px solid white;
+  border-radius: 2rem;
+  font-weight: 750;
+  box-shadow: 0 2px 8px #15251d40;
+  pointer-events: none;
   z-index: 1;
+}
+.p-swipe-label.p-like {
+  left: 1rem;
+  background: #254739;
+}
+.p-swipe-label.p-pass {
+  right: 1rem;
+  background: #773f36;
 }
 .p-app .p-zoom-trigger {
   cursor: zoom-in;
@@ -595,13 +641,13 @@
   color: #fff;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .p-feature,
   .p-phone,
   .p-notice:not(:empty),
   .p-uploads > div,
   .p-dialog[open] {
     animation: p-arrive 160ms ease-out;
   }
+  .p-feature,
   .p-grid,
   .p-lightbox::backdrop,
   .p-dialog[open]::backdrop,
