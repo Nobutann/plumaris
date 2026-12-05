@@ -61,6 +61,8 @@ O painel original abria em estatísticas. As medições de cartões e grade corr
 
 ## Executar de novo
 
+As decisões da rodada seguinte estão na [pesquisa de design e paridade funcional](PESQUISA-DESIGN.md).
+
 Nesta máquina, rode `.\iniciar-revisao.ps1` na raiz do clone para reabrir a instância nativa preparada. Ela usa as portas 5173, 8080 e 3307. As instruções para bancos novos e para migração de volumes existentes estão no [README](README.md).
 
 Para repetir os testes de navegador, use Google Chrome instalado e uma instância de demonstração para testes. A suíte cria animais, contas e decisões. Durante a revisão ficou disponível uma base de testes separada na porta 5174. Execute os comandos abaixo na pasta `frontend`.

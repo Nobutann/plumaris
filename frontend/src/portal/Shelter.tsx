@@ -285,7 +285,7 @@ export default function Shelter() {
               <p>
                 {age(p.birthDate)} · {sizeLabel(p.size)}
               </p>
-              <p className="p-status">{p.available ? 'Disponível para adoção' : 'Indisponível'}</p>
+              <p><span className={'p-availability ' + (p.available ? 'is-available' : '')}>{p.available ? 'Disponível para adoção' : 'Indisponível'}</span></p>
               <button
                 className="p-outline"
                 disabled={busy !== null}

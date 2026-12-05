@@ -373,12 +373,24 @@ try {
     responsible,
   )
   await button('Usuários').click()
+  const filterToggle = button('Filtros')
+  if (await filterToggle.isVisible() && await filterToggle.getAttribute('aria-expanded') === 'false') {
+    await filterToggle.click()
+  }
   await page.getByLabel('Perfil', { exact: true }).selectOption('Administrador')
   assert.ok((await page.locator('tbody tr').count()) >= 1)
   assert.ok((await page.locator('tbody tr').allInnerTexts()).every((row) => row.includes('Administrador')))
   await page.setViewportSize({ width: 1440, height: 900 })
   await shot('admin-1440')
   await button('Gestão e relatórios').click()
+  const sortBreeds = page.getByLabel('Ordenar raças por')
+  await sortBreeds.selectOption('oferta')
+  const stats = await values('/dashboard/estatisticas')
+  const expectedBreeds = [...stats.series.supplyDemandByBreed].sort((a, b) =>
+    b.availableSupply - a.availableSupply || a.breedName.localeCompare(b.breedName, 'pt-BR') || a.breedId - b.breedId,
+  )
+  const rankedBreeds = page.getByRole('region', { name: /^Raças?$/ }).locator('li > p')
+  assert.deepEqual((await rankedBreeds.allTextContents()).map((name) => name.split(' · ')[0]), expectedBreeds.map((breed) => breed.breedName))
   const darkRadio = page.getByRole('radio', { name: 'Escuro' })
   await darkRadio.waitFor({ state: 'attached' })
   assert.ok(await darkRadio.isChecked())

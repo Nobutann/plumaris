@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { DashboardStatisticsResponse, SpeciesAgeBoxplot } from '../types'
 import { ageGroupLabel, speciesLabel } from '../format'
 import { EmptyState, Panel } from './ui'
@@ -68,21 +68,24 @@ function CountColumns({ rows }: { rows: Column[] }) {
   return (
     <div className="space-y-3 px-5 pt-1 pb-5">
       {rows[0].available !== undefined && <AvailabilityLegend />}
-      <div className="grid gap-x-2 text-center" style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }}>
+      <ul className="space-y-4">
         {rows.map(({ label, total, available, unavailable, unknown }) => (
-          <div key={label} className="min-w-0">
-            <div aria-hidden="true" className="flex h-36 flex-col items-center justify-end border-b border-line-strong">
-              {unavailable !== undefined && <div className={`w-1/2 max-w-24 rounded-t-[0.375rem] ${sand}`} style={{ height: scaledPercent(unavailable, max) }} />}
-              <div className={`w-1/2 max-w-24 ${unknown ? 'bg-series-unknown' : sea} ${unavailable === undefined || unavailable === 0 ? 'rounded-t-[0.375rem]' : ''}`} style={{ height: scaledPercent(available ?? total, max) }} />
+          <li key={label}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-sm font-semibold text-ink">{label}</span>
+              <span className="font-mono text-base text-ink">{counts.format(total)}</span>
             </div>
-            <p className="mt-2 wrap-break-word text-sm font-semibold text-ink">{label}</p>
-            <p className="font-mono text-base text-ink">{counts.format(total)}</p>
+            <div aria-hidden="true" className="mt-1 flex h-3 overflow-hidden rounded-full bg-track">
+              <span className={unknown ? 'bg-series-unknown' : sea} style={{ width: scaledPercent(available ?? total, max) }} />
+              {unavailable !== undefined && <span className={sand} style={{ width: scaledPercent(unavailable, max) }} />}
+            </div>
             {available !== undefined && unavailable !== undefined && (
               <p className="mt-1 text-xs text-muted">{counts.format(available)} disponíveis · {counts.format(unavailable)} indisponíveis</p>
             )}
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
+      <CountAxis max={max} />
     </div>
   )
 }
@@ -123,7 +126,7 @@ function AnimalsByCenter({ rows }: { rows: Series['animalsByCenter'] }) {
       <AvailabilityLegend />
       <BarList label={rows.length === 1 ? 'Centro' : 'Centros'} count={rows.length} max={max}>
         <ul className="space-y-3">
-          {rows.map((row) => (
+          {[...rows].sort((a, b) => b.total - a.total || a.centerName.localeCompare(b.centerName, 'pt-BR')).map((row) => (
             <li key={row.centerId}>
               <div className="flex justify-between gap-2 text-sm">
                 <span className="min-w-0 wrap-break-word font-medium text-ink">{row.centerName}</span>
@@ -143,18 +146,32 @@ function AnimalsByCenter({ rows }: { rows: Series['animalsByCenter'] }) {
 }
 
 function SupplyDemand({ rows }: { rows: Series['supplyDemandByBreed'] }) {
+  const [order, setOrder] = useState('procura')
   if (!rows.length) return <EmptyState>Nenhuma raça correspondente à seleção de espécie.</EmptyState>
   const max = rows.reduce((highest, row) => Math.max(highest, row.availableSupply, row.globalExplicitBreedPreferences), 0)
+  const sorted = [...rows].sort((a, b) => {
+    const diff = order === 'procura' ? b.globalExplicitBreedPreferences - a.globalExplicitBreedPreferences
+      : order === 'oferta' ? b.availableSupply - a.availableSupply : 0
+    return diff || a.breedName.localeCompare(b.breedName, 'pt-BR') || a.breedId - b.breedId
+  })
 
   return (
     <div className="space-y-3 px-5 pt-1 pb-5">
+      <label className="grid gap-1 text-sm font-semibold text-ink">
+        Ordenar raças por
+        <select value={order} onChange={(event) => setOrder(event.target.value)}>
+          <option value="procura">Maior procura</option>
+          <option value="oferta">Mais animais disponíveis</option>
+          <option value="nome">Nome da raça</option>
+        </select>
+      </label>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         <LegendItem color={sea} label="Animais disponíveis" />
         <LegendItem color={teal} label="Pessoas que procuram a raça" />
       </div>
       <BarList label={rows.length === 1 ? 'Raça' : 'Raças'} count={rows.length} max={max}>
         <ul className="space-y-3">
-          {rows.map((row) => (
+          {sorted.map((row) => (
             <li key={row.breedId} className="border-b border-line pb-2 last:border-0">
               <p className="mb-1 wrap-break-word text-sm font-medium text-ink">{row.breedName} · {speciesLabel(row.species)}</p>
               <div className="space-y-1 text-xs text-muted">
