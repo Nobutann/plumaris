@@ -1,5 +1,6 @@
 USE adocao_bd;
 SET NAMES utf8mb4;
+START TRANSACTION;
 
 -- Centros informados para os animais. As contas recebem senhas aleatorias por instalacao.
 SET @casa_rayza_id = (
@@ -264,3 +265,5 @@ SELECT
 WHERE NOT EXISTS (
     SELECT 1 FROM Foto_Animal WHERE idAnimal = @guido_id AND numeroFoto = 1
 );
+
+COMMIT;

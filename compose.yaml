@@ -26,7 +26,10 @@ services:
       - ./database/07_funcoes.sql:/docker-entrypoint-initdb.d/07_funcoes.sql:ro
       - ./database/08_procedimentos.sql:/docker-entrypoint-initdb.d/08_procedimentos.sql:ro
       - ./database/09_triggers.sql:/docker-entrypoint-initdb.d/09_triggers.sql:ro
+      - ./database/fotos_animais:/var/lib/mysql-files/plumaris:ro
+      - ./database/11_animais_casas.sql:/docker-entrypoint-initdb.d/11_animais_casas.sql:ro
       - ./database/12_experiencia.sql:/docker-entrypoint-initdb.d/12_experiencia.sql:ro
+      - ./database/13_capa_quatro_casas.sql:/docker-entrypoint-initdb.d/13_capa_quatro_casas.sql:ro
   backend:
     image: plumaris-backend
     build: ./backend

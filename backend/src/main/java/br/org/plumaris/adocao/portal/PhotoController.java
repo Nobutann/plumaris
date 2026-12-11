@@ -4,6 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.util.List;
+import java.util.Map;
 import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.springframework.http.*;
@@ -16,12 +18,40 @@ import org.springframework.web.server.ResponseStatusException;
 public class PhotoController {
 
     private static final String SOURCE_KEY = "SHA2(COALESCE(f.url,f.versao,SHA2(f.conteudo,256)),256)";
+    private static final String COVER_FROM = """
+        FROM Animal_Capa d JOIN Animal a ON a.idAnimal=d.idAnimal AND a.idCentro=d.idCentro
+        JOIN Centro_Adocao c ON c.idConta=a.idCentro
+        JOIN Foto_Animal f ON f.idAnimal=a.idAnimal AND f.numeroFoto=1 AND f.conteudo IS NOT NULL
+        """;
     private final Sql db;
     private final RemotePhoto remote;
 
     public PhotoController(Sql db, RemotePhoto remote) {
         this.db = db;
         this.remote = remote;
+    }
+
+    @GetMapping("/capa")
+    @Access("Publico")
+    public List<Map<String, Object>> covers() {
+        return db.transaction(c -> Sql.rows(c,
+            "SELECT a.idAnimal id,a.nome name,c.idConta centerId,c.nome centerName,f.versao version " +
+            COVER_FROM + " ORDER BY d.ordemCasa,d.ordemNaCasa,a.idAnimal"));
+    }
+
+    @GetMapping("/capa/{id}")
+    @Access("Publico")
+    public ResponseEntity<byte[]> cover(@PathVariable int id, @RequestParam(defaultValue = "900") int width) {
+        checkWidth(width);
+        var photo = db.transaction(c -> Sql.first(c,
+            "SELECT %s sourceKey,IF(v.origem=%s,v.conteudo,NULL) cached ".formatted(SOURCE_KEY, SOURCE_KEY) +
+            COVER_FROM + " LEFT JOIN Foto_Reduzida v ON v.idAnimal=f.idAnimal AND v.numeroFoto=1 AND v.lado=? WHERE a.idAnimal=?",
+            width, id));
+        return render(photo, id, 1, width);
+    }
+
+    private static void checkWidth(int width) {
+        if (width != 420 && width != 900) throw Preferences.invalid("Tamanho de foto inválido.");
     }
 
     @GetMapping("/{id}/{number}")
@@ -31,7 +61,7 @@ public class PhotoController {
         @RequestParam(defaultValue = "900") int width,
         HttpServletRequest req
     ) {
-        if (width != 420 && width != 900) throw Preferences.invalid("Tamanho de foto inválido.");
+        checkWidth(width);
         var user = SessionUser.get(req);
         var photo = db.transaction(c ->
             Sql.first(
@@ -57,6 +87,10 @@ public class PhotoController {
                 user.role()
             )
         );
+        return render(photo, id, number, width);
+    }
+
+    private ResponseEntity<byte[]> render(Map<String, Object> photo, int id, int number, int width) {
         if (photo == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Foto indisponível.");
         byte[] cached = (byte[]) photo.get("cached");
         if (cached != null) return jpeg(cached);

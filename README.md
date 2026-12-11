@@ -61,12 +61,15 @@ Na primeira inicialização com o diretório de dados vazio, o MySQL cria o banc
 | 5 | [07_funcoes.sql](database/07_funcoes.sql) | Funções de prioridade e compatibilidade |
 | 6 | [08_procedimentos.sql](database/08_procedimentos.sql) | Procedimentos de adoção e redistribuição |
 | 7 | [09_triggers.sql](database/09_triggers.sql) | Tabela de auditoria e triggers |
-| 8 | [12_experiencia.sql](database/12_experiencia.sql) | Moradias, telefones, administradores, decisões, confirmações, pesos e variantes das fotografias |
+| 8 | [11_animais_casas.sql](database/11_animais_casas.sql) | Animais e fotos das casas Pamala, Danilo e Rayza |
+| 9 | [12_experiencia.sql](database/12_experiencia.sql) | Moradias, telefones, administradores, decisões, confirmações, pesos e variantes das fotografias |
+| 10 | [13_capa_quatro_casas.sql](database/13_capa_quatro_casas.sql) | Enzo Branquinho da Casa Mariana e seleção de fotos da página inicial |
 
 Para um volume já preenchido, mantenha o arquivo `.env` correspondente e aplique a migração com o serviço MySQL desse volume em execução. Se o banco for anterior ao upload de fotos, aplique primeiro a migração 10 indicada abaixo.
 
 ```powershell
-Get-Content -Raw -Encoding utf8 database/12_experiencia.sql | docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 adocao_bd'
+docker compose up -d --wait mysql
+docker compose exec -T mysql sh -ec 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; for f in /docker-entrypoint-initdb.d/11_*.sql /docker-entrypoint-initdb.d/12_*.sql /docker-entrypoint-initdb.d/13_*.sql; do mysql -uroot --default-character-set=utf8mb4 adocao_bd < "$f"; done'
 ```
 
 Em uma instalação destinada à demonstração, rode `./demonstracao.ps1` após subir os serviços. O script gera a senha local e as contas dos três perfis. Guarde o arquivo de acessos junto ao clone.

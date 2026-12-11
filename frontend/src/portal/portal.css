@@ -170,6 +170,31 @@
     serif;
   letter-spacing: -0.055em;
 }
+.p-cover-controls {
+  position: absolute;
+  z-index: 2;
+  left: 0.75rem;
+  top: 0.75rem;
+  display: flex;
+  align-items: center;
+  padding: 0 0.15rem;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 2rem;
+  background: #182e24;
+  color: #fff;
+}
+.p-cover-controls button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.45rem;
+  border-radius: 2rem;
+  font-weight: 650;
+}
+.p-cover-controls button[aria-label] { font-size: 1.6rem; }
+.p-app .p-cover-controls button:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .p-auth-photo picture img { animation: p-fade 210ms ease-out; }
+}
 .p-app form {
   display: grid;
   gap: 1.05rem;
@@ -1077,10 +1102,14 @@
     padding: 0;
   }
   .p-auth-photo {
-    display: none;
+    height: clamp(17rem, 65vw, 25rem);
+    min-height: 0;
+    margin: 0 1.25rem 1.25rem;
   }
+  .p-auth-photo figcaption { padding: 3rem 1.15rem 1rem; }
+  .p-auth-photo figcaption strong { font-size: clamp(2.1rem, 9vw, 3.5rem); }
   .p-auth-content {
-    min-height: 100svh;
+    min-height: 0;
     padding: 1.25rem;
   }
   .p-auth-form {
