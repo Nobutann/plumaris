@@ -128,6 +128,24 @@ export default function HomeGallery() {
           <button type="button" aria-label="Próximo animal" onClick={() => step(1)}>›</button>
         </div>
       )}
+      {count > 1 && (
+        <div className="p-cover-houses" role="group" aria-label="Casas na galeria">
+          {houses.map(([house], index) => (
+            <button
+              key={house.centerId}
+              type="button"
+              aria-label={house.centerName}
+              aria-pressed={pet ? pet.centerId === house.centerId : index === 0}
+              onClick={() => {
+                setPlaying(false)
+                setTurn(Math.floor((visible.current ?? 0) / count) * count + index)
+              }}
+            >
+              {house.centerName.replace(/^Casa /, '')}
+            </button>
+          ))}
+        </div>
+      )}
       <figcaption aria-live={playing ? 'off' : 'polite'}>
         <div key={name}>
           <span>{centerName}</span>

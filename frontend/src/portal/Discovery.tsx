@@ -190,32 +190,34 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
     )
   }
   return (
-    <>
-      <header className="p-heading p-discovery-head">
-        <h1>Descoberta</h1>
-      </header>
-      <div className="p-feed-tools">
-        <div className="p-mode" aria-label="Visualização">
-          {[
-            ['cartoes', 'Cartões'],
-            ['grade', 'Grade'],
-          ].map(([id, label]) => (
-            <button
-              key={id}
-              data-return-focus={id === mode ? true : undefined}
-              aria-pressed={id === mode}
-              onClick={() => {
-                setMode(id)
-                sessionStorage.setItem(modeKey, id)
-              }}
-            >
-              {label}
-            </button>
-          ))}
+    <section className="p-discovery" data-mode={mode} aria-labelledby="discovery-heading">
+      <div className="p-discovery-top">
+        <header className="p-heading p-discovery-head">
+          <h1 id="discovery-heading">Descoberta</h1>
+        </header>
+        <div className="p-feed-tools">
+          <div className="p-mode" role="group" aria-label="Visualização">
+            {[
+              ['cartoes', 'Cartões'],
+              ['grade', 'Grade'],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                data-return-focus={id === mode ? true : undefined}
+                aria-pressed={id === mode}
+                onClick={() => {
+                  setMode(id)
+                  sessionStorage.setItem(modeKey, id)
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button className="p-link" onClick={edit} aria-label="Minhas preferências">
+            Preferências
+          </button>
         </div>
-        <button className="p-link" onClick={edit} aria-label="Minhas preferências">
-          Preferências
-        </button>
       </div>
       <ErrorBox text={loadError} retry={() => fetchPage(loaded ? next : null)} />
       {!dialog && (
@@ -392,7 +394,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
           />
         </Modal>
       )}
-    </>
+    </section>
   )
 }
 function Edit({ pref, done, close }: { pref: Pref; done: () => void; close: () => void }) {

@@ -83,7 +83,7 @@ export default function Admin() {
           Gestão e relatórios
         </button>
       </header>
-      <nav className="p-mode" aria-label="Consulta administrativa">
+      <nav className="p-mode p-directory-tabs" aria-label="Consulta administrativa">
         {(['Animais', 'Abrigos', 'Usuários'] as const).map((t) => (
           <button
             key={t}
@@ -172,17 +172,17 @@ export default function Admin() {
         <section className="p-directory" aria-label={'Consulta de ' + tab.toLowerCase()}>
           <header className="p-directory-head">
             <p role="status">{results.length.toLocaleString('pt-BR')} de {total?.toLocaleString('pt-BR')} registros</p>
+            {tab === 'Animais' && results.length > 0 && (
+              <div className="p-directory-mix">
+                <div aria-hidden="true" className="p-mix-track">
+                  <span style={{ width: (100 * availableCount / results.length) + '%' }} />
+                </div>
+                <span>{availableCount.toLocaleString('pt-BR')} disponíveis</span>
+                <span>{(results.length - availableCount).toLocaleString('pt-BR')} indisponíveis</span>
+              </div>
+            )}
             {filtered && <button className="p-link" onClick={clearFilters}>Limpar filtros</button>}
           </header>
-          {tab === 'Animais' && results.length > 0 && (
-            <div className="p-directory-mix">
-              <div aria-hidden="true" className="p-mix-track">
-                <span style={{ width: (100 * availableCount / results.length) + '%' }} />
-              </div>
-              <span>{availableCount.toLocaleString('pt-BR')} disponíveis</span>
-              <span>{(results.length - availableCount).toLocaleString('pt-BR')} indisponíveis</span>
-            </div>
-          )}
           <div className="p-table">
             <table>
               <caption className="sr-only">{tab} no diretório</caption>

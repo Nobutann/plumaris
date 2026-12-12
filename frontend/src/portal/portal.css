@@ -88,21 +88,18 @@
 .p-auth {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  padding: 1.25rem;
-  gap: 1rem;
-  max-width: 1650px;
-  margin: auto;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
 }
 .p-auth-content {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: clamp(0.7rem, 2.2vw, 2.6rem) clamp(1.2rem, 4.8vw, 5.5rem);
+  padding: clamp(1.4rem, 3vw, 2.75rem) clamp(1.2rem, 4.4vw, 5.25rem);
+  background: var(--paper);
 }
 .p-auth-form {
   width: 100%;
-  max-width: 29rem;
+  max-width: 26rem;
   margin: auto;
   padding: 3rem 0;
 }
@@ -131,7 +128,6 @@
 .p-auth-photo {
   position: relative;
   overflow: hidden;
-  border-radius: 1rem;
   min-height: 35rem;
   margin: 0;
   background: #737851;
@@ -142,7 +138,7 @@
   height: 100%;
   width: 100%;
   object-fit: cover;
-  object-position: 52% 30%;
+  object-position: 52% 20%;
 }
 .p-auth-photo .p-zoom-cover {
   isolation: isolate;
@@ -165,9 +161,12 @@
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 5rem clamp(1.6rem, 4vw, 4.5rem) 2.4rem;
+  padding: 5rem clamp(1.6rem, 4vw, 4.5rem) 2.15rem;
   color: white;
-  background: linear-gradient(transparent, rgba(14, 24, 18, 0.91));
+  background: linear-gradient(transparent, rgb(14 24 18 / 0.81) 72%, #102018);
+}
+.p-auth-photo:has(.p-cover-houses) figcaption {
+  padding-bottom: 6.15rem;
 }
 .p-auth-photo figcaption span {
   font-size: 1rem;
@@ -201,7 +200,36 @@
   font-weight: 650;
 }
 .p-cover-controls button[aria-label] { font-size: 1.6rem; }
-.p-app .p-cover-controls button:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+.p-cover-houses {
+  position: absolute;
+  z-index: 2;
+  left: clamp(1.6rem, 4vw, 4.5rem);
+  right: clamp(1.6rem, 4vw, 4.5rem);
+  bottom: 1.4rem;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  color: white;
+  border-top: 1px solid rgb(255 255 255 / 0.64);
+  background: #102018;
+}
+.p-cover-houses button {
+  flex: 1 0 auto;
+  min-height: 2.75rem;
+  padding-inline: clamp(0.5rem, 1.45vw, 1rem);
+  border-top: 3px solid transparent;
+  font-size: 0.9rem;
+}
+.p-cover-houses button[aria-pressed='true'] {
+  border-color: #e3efba;
+  background: #213b2e;
+  font-weight: 750;
+}
+.p-cover-houses button:hover { background: #294638; }
+.p-app :is(.p-cover-controls, .p-cover-houses) button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
 @media (prefers-reduced-motion: no-preference) {
   .p-cover-frame { transition: opacity 380ms ease-out; }
   .p-auth-photo figcaption > div { animation: p-arrive 290ms ease-out; }
@@ -411,7 +439,7 @@
 .p-main {
   width: min(100%, 76rem);
   margin: auto;
-  padding: clamp(1.5rem, 4vw, 4rem) max(1.1rem, 3vw) 5rem;
+  padding: clamp(1.5rem, 3vw, 3rem) max(1.1rem, 3vw) 5rem;
 }
 .p-heading {
   display: flex;
@@ -458,15 +486,39 @@
 .p-feed-tools .p-mode {
   margin: 0;
 }
+.p-discovery[data-mode='cartoes'] {
+  max-width: 63rem;
+  margin-inline: auto;
+}
 .p-feature {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   border: 1px solid var(--line);
   background: light-dark(#f0f2e6, var(--color-paper));
   border-radius: 1.2rem;
   overflow: clip;
-  max-width: 55rem;
   margin: auto;
+}
+.p-discovery .p-feature-info {
+  align-content: center;
+  align-self: stretch;
+  background: linear-gradient(125deg, var(--surface), transparent 85%);
+}
+@media (min-width: 761px) {
+  .p-discovery-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+  }
+  .p-discovery-top :is(.p-heading, .p-feed-tools) { margin-bottom: 0; }
+  .p-discovery-top .p-feed-tools { gap: 1rem; }
+  .p-discovery .p-swipe-hint { justify-content: flex-end; }
+  .p-discovery .p-feature .p-photo { object-position: 50% 22%; }
 }
 .p-gallery,
 .p-tile-photo,
@@ -1016,6 +1068,27 @@
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
+.p-directory-head > p {
+  font-weight: 700;
+  color: var(--ink);
+}
+.p-directory-tabs {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+.p-directory-tabs button {
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+.p-directory-tabs button[aria-pressed='true'] {
+  color: var(--forest);
+  background: var(--tint);
+  border-bottom-color: var(--forest);
+}
 .p-directory-head .p-link {
   margin-inline-start: auto;
 }
@@ -1024,7 +1097,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem 1rem;
-  padding: 0 1.2rem 1rem;
+}
+@media (min-width: 761px) {
+  .p-directory-mix { border-inline-start: 1px solid var(--line); padding-inline-start: 1rem; }
 }
 .p-mix-track {
   flex: 0 1 12rem;
@@ -1133,6 +1208,17 @@
 .p-shelter-animal h2 { font-family: Georgia, serif; }
 .p-shelter-animal .p-availability { margin-top: 0.25rem; }
 .p-shelter-animal .p-outline { margin-top: 0.5rem; }
+@media (min-width: 1000px) {
+  .p-shelter-list { grid-template-columns: minmax(0, 1fr); }
+  .p-shelter-animal .p-tile-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.25rem;
+  }
+  .p-shelter-animal .p-tile-info > :not(button) { grid-column: 1; }
+  .p-shelter-animal .p-tile-info > button { grid-area: 1 / 2 / span 3; }
+}
 
 @media (max-width: 760px) {
   .p-discovery-head {
@@ -1146,12 +1232,15 @@
     padding: 0;
   }
   .p-auth-photo {
-    height: clamp(15.5rem, 62vw, 25rem);
+    height: clamp(17.5rem, 72vw, 25rem);
     min-height: 0;
     margin: 0 1.25rem 1.25rem;
+    border-radius: 0.85rem;
   }
   .p-auth-photo figcaption { padding: 3rem 1.15rem 1rem; }
+  .p-auth-photo:has(.p-cover-houses) figcaption { padding-bottom: 3.75rem; }
   .p-auth-photo figcaption strong { font-size: clamp(2.1rem, 9vw, 3.5rem); }
+  .p-cover-houses { left: 0.65rem; right: 0.65rem; bottom: 0.45rem; }
   .p-auth-content {
     min-height: 0;
     padding: 1.25rem;
