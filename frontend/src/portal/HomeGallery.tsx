@@ -22,16 +22,13 @@ async function loadHouses(signal: AbortSignal) {
   return [...houses.values()]
 }
 
-function wrap(value: number, length: number) {
-  return ((value % length) + length) % length
-}
-
 const reducedMotion = '(prefers-reduced-motion: reduce)'
+const switchInterval = 6000
 
 function coverAt(houses: Cover[][], turn: number | null) {
   if (turn === null || houses.length === 0) return
-  const group = houses[wrap(turn, houses.length)]
-  return group[wrap(Math.floor(turn / houses.length), group.length)]
+  const group = houses[turn % houses.length]
+  return group[Math.floor(turn / houses.length) % group.length]
 }
 
 function coverUrl(pet: Cover | undefined, width: number) {
@@ -63,7 +60,7 @@ export default function HomeGallery() {
     if (!playing || !canRotate) return
     const timer = window.setInterval(() => {
       if (!document.hidden) setTurn((value) => value + 1)
-    }, 6000)
+    }, switchInterval)
     return () => window.clearInterval(timer)
   }, [playing, canRotate])
 
@@ -85,10 +82,6 @@ export default function HomeGallery() {
   const centerName = pet?.centerName ?? 'Casa Pamala'
   const alt = name + ', da ' + centerName
   const layers = [...new Set([visible.previous, visible.current, ...(count ? [turn] : [])])]
-  function step(delta: number) {
-    setPlaying(false)
-    setTurn((value) => value + delta)
-  }
   return (
     <figure
       className="p-auth-photo"
@@ -120,31 +113,9 @@ export default function HomeGallery() {
         })}
       </PhotoZoom>
       {canRotate && (
-        <div className="p-cover-controls">
-          <button type="button" aria-label="Animal anterior" onClick={() => step(-1)}>‹</button>
-          <button type="button" onClick={() => setPlaying(!playing)}>
-            {playing ? 'Pausar' : 'Reproduzir'}
-          </button>
-          <button type="button" aria-label="Próximo animal" onClick={() => step(1)}>›</button>
-        </div>
-      )}
-      {count > 1 && (
-        <div className="p-cover-houses" role="group" aria-label="Casas na galeria">
-          {houses.map(([house], index) => (
-            <button
-              key={house.centerId}
-              type="button"
-              aria-label={house.centerName}
-              aria-pressed={pet ? pet.centerId === house.centerId : index === 0}
-              onClick={() => {
-                setPlaying(false)
-                setTurn(Math.floor((visible.current ?? 0) / count) * count + index)
-              }}
-            >
-              {house.centerName.replace(/^Casa /, '')}
-            </button>
-          ))}
-        </div>
+        <button type="button" className="p-cover-pause" onClick={() => setPlaying(!playing)}>
+          {playing ? 'Pausar' : 'Reproduzir'}
+        </button>
       )}
       <figcaption aria-live={playing ? 'off' : 'polite'}>
         <div key={name}>
