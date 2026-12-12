@@ -12,6 +12,8 @@ interface Page {
   next: string | null
 }
 type Dialog = { kind: 'details' | 'confirm' | 'contact'; pet: Pet; contact?: Contact }
+const restingCard = { offset: 0, pastThreshold: false }
+
 function Feed({ edit, userId }: { edit: () => void; userId: number }) {
   const modeKey = 'plumaris-visualizacao-' + userId
   const [mode, setMode] = useState(() =>
@@ -29,8 +31,8 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
   const [failedPass, setFailedPass] = useState<Pet | null>(null)
   const requestRef = useRef<AbortController | null>(null),
     lock = useRef(false)
-  const gesture = useRef<{ x: number; y: number; axis: 'x' | 'y' | null; id: number } | null>(null)
-  const [dx, setDx] = useState(0)
+  const gesture = useRef<{ x: number; y: number; threshold: number; axis: 'x' | 'y' | null; id: number } | null>(null)
+  const [{ offset: dx, pastThreshold }, setDrag] = useState(restingCard)
   const dragged = useRef(false)
   const swipeCard = useRef<HTMLElement>(null)
   const load = useCallback((cursor: string | null) => {
@@ -112,7 +114,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
       setError(message(e))
       if (!confirm) setFailedPass(pet)
     } finally {
-      setDx(0)
+      setDrag(restingCard)
       lock.current = false
       setBusy(false)
     }
@@ -130,7 +132,10 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
     const target = e.target as Element
     if (!e.isPrimary || e.button !== 0 || !current || lock.current || !e.currentTarget.contains(target)) return
     dragged.current = false
-    gesture.current = { x: e.clientX, y: e.clientY, axis: null, id: e.pointerId }
+    gesture.current = {
+      x: e.clientX, y: e.clientY, axis: null, id: e.pointerId,
+      threshold: Math.min(92, e.currentTarget.clientWidth * 0.22),
+    }
     // Capturar no alvo original preserva o clique de botões e fotos quando há apenas um toque.
     target.setPointerCapture(e.pointerId)
   }
@@ -143,7 +148,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
       dragged.current = true
       g.axis = Math.abs(x) > 1.15 * Math.abs(y) ? 'x' : 'y'
     }
-    if (g.axis === 'x') setDx(x)
+    if (g.axis === 'x') setDrag({ offset: x, pastThreshold: Math.abs(x) >= g.threshold })
   }
   function end(e: PointerEvent<HTMLElement>, cancel = false) {
     const g = gesture.current
@@ -151,21 +156,20 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
     gesture.current = null
     const shift = e.clientX - g.x
     const vertical = e.clientY - g.y
-    const threshold = Math.min(92, e.currentTarget.clientWidth * 0.22)
     if (
       !cancel &&
       (g.axis === 'x' || (!g.axis && Math.abs(shift) > Math.abs(vertical) * 1.15)) &&
-      Math.abs(shift) >= threshold
+      Math.abs(shift) >= g.threshold
     ) {
       dragged.current = true
       if (shift < 0) {
-        setDx(shift)
+        setDrag({ offset: shift, pastThreshold: true })
         void decide(current, false)
         return
       }
       open('confirm', current)
     }
-    setDx(0)
+    setDrag(restingCard)
   }
   function actions(pet: Pet) {
     return (
@@ -253,8 +257,11 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
             <div className="p-swipe-photo">
               <Gallery pet={current} first />
               {dx !== 0 && (
-                <span key={Math.sign(dx)} className={'p-swipe-label ' + (dx > 0 ? 'p-like' : 'p-pass')} aria-hidden="true">
-                  {dx > 0 ? '♡ Gostei' : '× Passar'}
+                <span key={Math.sign(dx)} className={'p-swipe-label ' + (dx > 0 ? 'p-like' : 'p-pass')}
+                  data-ready={pastThreshold || undefined} aria-hidden="true">
+                  {dx > 0
+                    ? (pastThreshold ? 'Solte para curtir' : '♡ Gostei')
+                    : (busy ? 'Passando…' : pastThreshold ? 'Solte para passar' : '× Passar')}
                 </span>
               )}
             </div>
@@ -311,11 +318,8 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
       )}
       {loaded && !loading && !pets.length && !next && !loadError && (
         <div className="p-empty">
-          <h2>Você viu todos por aqui</h2>
-          <p>
-            Você já viu os animais disponíveis para o seu perfil. Novos animais aparecem quando os abrigos
-            os cadastram.
-          </p>
+          <h2>Nenhum animal novo por aqui</h2>
+          <p>Novos animais aparecem quando os abrigos os cadastram.</p>
           <button className="p-primary" onClick={edit}>
             Rever preferências
           </button>

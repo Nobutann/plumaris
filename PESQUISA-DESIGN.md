@@ -22,3 +22,15 @@ As seis áreas da gestão original seguem acessíveis pelo perfil de administrad
 - A consulta administrativa passou pelos estados com dados, filtrado e vazio e recuperou a lista completa após a limpeza. A verificação automática com axe passou no diretório nas duas larguras.
 - Os 50 testes do backend passaram, incluindo os que usam MySQL. No navegador, a suíte de adoção cobriu cadastro, ampliação das fotos, arraste, confirmação do interesse, telefone, gestão do abrigo e alternância de tema. A compilação e o lint do frontend passaram.
 - A verificação de navegação nos relatórios abriu cada opção sem submeter operações administrativas como redistribuir animais e concluir adoções.
+
+## Revisão com as referências das imagens
+
+| Referências | Decisão aplicada |
+| --- | --- |
+| [HorizonX](https://horizonx.so/) · [affectUI](https://www.affectui.com/docs/accessibility) | Manter os componentes e as cores do Plumaris. Reutilizar o foco por teclado, os botões de decisão e a preferência de movimento reduzido. |
+| [Inspora](https://www.inspora.design/info) · [Landbook](https://land-book.com/) · [SaaSpo](https://saaspo.com/) | Preservar a composição do login com as fotos das quatro casas e a ação Entrar em destaque. A seleção de conteúdo mantém os animais reais do projeto em primeiro plano. |
+| [Bencho](https://bencho.dev/) · [60fps, gesto de deslizar](https://60fps.design/shots/julienne-swipe-cards-interaction) | Durante o arraste, indicar a direção e o momento em que soltar executará a ação. O cartão só sai após a resposta do servidor. Soltar à direita abre a confirmação de interesse. |
+| [BoardUI](https://www.boardui.com/) | Mostrar quantos animais do abrigo correspondem aos filtros, usando a mesma coleção exibida na tela. |
+| [Footer](https://www.footer.design/) | Usar um rodapé de duas ações úteis, com acesso aos créditos das fotografias e ao repositório do projeto. |
+
+A revisão aplicou a skill `evitar-ai-slop` para avaliar o resultado pela tarefa, pelos estados de erro e pelos controles de teclado. A galeria pública preserva a troca automática de seis segundos.

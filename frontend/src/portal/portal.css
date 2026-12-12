@@ -404,6 +404,32 @@
   margin: auto;
   padding: clamp(1.5rem, 3vw, 3rem) max(1.1rem, 3vw) 5rem;
 }
+.p-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.45rem 1.25rem;
+  padding: 1.15rem max(1.1rem, 5vw);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.p-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.15rem;
+}
+.p-footer a {
+  display: inline-flex;
+  min-height: 1.65rem;
+  align-items: center;
+  color: var(--forest);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .p-heading {
   display: flex;
   align-items: center;
@@ -582,6 +608,10 @@
 .p-swipe-label.p-pass {
   right: 1rem;
   background: #773f36;
+}
+.p-swipe-label[data-ready] {
+  outline: 2px solid rgb(255 255 255 / 0.75);
+  outline-offset: 2px;
 }
 .p-app .p-zoom-trigger {
   cursor: zoom-in;
@@ -1157,6 +1187,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: 0 1.5rem;
+}
+.p-shelter-count {
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 .p-shelter-animal {
   display: grid;

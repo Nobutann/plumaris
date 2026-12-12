@@ -194,11 +194,6 @@ function App({ onBack }: { onBack: () => void }) {
           )}
         </div>
 
-        <footer className="mx-auto max-w-[80rem] px-5 sm:px-9">
-          <p className="mt-8 flex items-center justify-between gap-3 border-t border-line py-6 text-[0.8125rem] text-muted">
-            <span>Plumaris 1.0.0, gestão de adoções de cães e gatos</span>
-          </p>
-        </footer>
       </div>
     </div>
   )

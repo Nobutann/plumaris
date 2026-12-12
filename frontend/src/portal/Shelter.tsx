@@ -296,6 +296,12 @@ export default function Shelter({ name }: { name: string }) {
           </label>
         </div>
       )}
+      {matched && matched.length > 0 && (
+        <p className="p-shelter-count" role="status">
+          {matched.length === 1 ? '1 animal' : matched.length.toLocaleString('pt-BR') + ' animais'}
+          {result.data && matched.length !== result.data.length && ' de ' + result.data.length.toLocaleString('pt-BR')}
+        </p>
+      )}
       {matched?.length === 0 && Boolean(result.data?.length) && (
         <div className="p-empty">
           <p role="status">Nenhum animal corresponde aos filtros.</p>

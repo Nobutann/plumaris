@@ -12,6 +12,19 @@ const Shelter = lazy(() => import('./portal/Shelter'))
 const Admin = lazy(() => import('./portal/Admin'))
 const session = async (signal: AbortSignal) =>
   (await request<User | undefined>('/conta', { signal })) ?? null
+
+function SiteFooter() {
+  return (
+    <footer className="p-footer">
+      <span>Plumaris · Adoção de cães e gatos</span>
+      <nav aria-label="Sobre o Plumaris">
+        <a href="/fotos/creditos.html">Créditos das fotos</a>
+        <a href="https://github.com/Nobutann/plumaris">Projeto no GitHub</a>
+      </nav>
+    </footer>
+  )
+}
+
 export default function Portal() {
   const theme = useThemePreference()
   return (
@@ -41,6 +54,7 @@ function Session() {
     return (
       <div className="p-app">
         <Auth onEnter={setLocal} />
+        <SiteFooter />
       </div>
     )
   return (
@@ -78,6 +92,7 @@ function Session() {
           )}
         </Suspense>
       </main>
+      <SiteFooter />
     </div>
   )
 }
