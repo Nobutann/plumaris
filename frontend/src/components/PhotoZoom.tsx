@@ -72,7 +72,9 @@ interface ViewerProps {
 
 function Viewer({ source, name, initial, count, renderPhoto, onClose }: ViewerProps) {
   const [index, setIndex] = useState(initial)
-  const [preview] = useState(() => source.querySelector('img')?.currentSrc)
+  const [preview] = useState(() =>
+    source.querySelector<HTMLImageElement>('img:not([alt=""])')?.currentSrc ?? source.querySelector('img')?.currentSrc,
+  )
   const dialog = useRef<HTMLDialogElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLButtonElement>(null)

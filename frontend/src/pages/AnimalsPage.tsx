@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../api'
 import { AnimalPhoto } from '../components/AnimalPhoto'
-import { dateLabel, sexLabel, sizeLabel, speciesLabel } from '../format'
+import { dateLabel, normalizeSearch, sexLabel, sizeLabel, speciesLabel } from '../format'
 import type { Animal, AnimalInput, Breed, Center, Species } from '../types'
 import {
   Availability,
@@ -54,10 +54,6 @@ function draftFromAnimal(animal: Animal | null): AnimalDraft {
     centerId: animal?.centerId.toString() || '',
     breedId: animal?.breedId?.toString() || '',
   }
-}
-
-function normalizeSearch(value: string) {
-  return value.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '')
 }
 
 export function AnimalsPage({ animals, breeds, centers, refresh }: AnimalsPageProps) {

@@ -1,5 +1,9 @@
 import type { Species } from './types'
 
+export function normalizeSearch(value: string) {
+  return value.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '')
+}
+
 export function speciesLabel(species: Species): string {
   return species === 'Cao' ? 'Cão' : 'Gato'
 }

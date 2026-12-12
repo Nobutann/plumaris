@@ -30,21 +30,21 @@ import {
 } from '../components/ui'
 
 const reports = [
-  { id: 1, group: 'animals', title: 'Lista de animais', detail: 'Todos os animais da rede' },
-  { id: 2, group: 'animals', title: 'Resumo por espécie', detail: 'Cães e gatos por situação' },
-  { id: 3, group: 'animals', title: 'Animais por idade', detail: 'Filhotes, jovens e adultos' },
-  { id: 8, group: 'animals', title: 'Animais mais velhos', detail: 'Acima da média da espécie' },
-  { id: 11, group: 'animals', title: 'Prioridade de adoção', detail: 'Quem precisa de um lar antes' },
-  { id: 4, group: 'people', title: 'Recomendações', detail: 'Animais ideais para uma pessoa' },
-  { id: 12, group: 'people', title: 'Compatibilidade', detail: 'Nota de 0 a 100 por animal' },
-  { id: 7, group: 'people', title: 'Buscas sem resultado', detail: 'Preferências ainda não atendidas' },
-  { id: 15, group: 'people', title: 'Interesses e histórico', detail: 'Registrar e acompanhar' },
-  { id: 13, group: 'people', title: 'Concluir adoção', detail: 'Registrar uma adoção' },
-  { id: 9, group: 'network', title: 'Visão geral dos centros', detail: 'Animais e interesses por unidade' },
-  { id: 5, group: 'network', title: 'Centros sem disponíveis', detail: 'Unidades sem animais para adoção' },
-  { id: 14, group: 'network', title: 'Redistribuir animais', detail: 'Equilibrar as unidades da rede' },
-  { id: 10, group: 'network', title: 'Procura por raça', detail: 'Disponíveis × interessados' },
-  { id: 6, group: 'network', title: 'Raças e animais', detail: 'Lacunas no cadastro de raças' },
+  { id: 1, group: 'animals', title: 'Lista de animais' },
+  { id: 2, group: 'animals', title: 'Resumo por espécie' },
+  { id: 3, group: 'animals', title: 'Animais por idade' },
+  { id: 8, group: 'animals', title: 'Animais mais velhos' },
+  { id: 11, group: 'animals', title: 'Prioridade de adoção' },
+  { id: 4, group: 'people', title: 'Recomendações' },
+  { id: 12, group: 'people', title: 'Compatibilidade' },
+  { id: 7, group: 'people', title: 'Buscas sem resultado' },
+  { id: 15, group: 'people', title: 'Interesses e histórico' },
+  { id: 13, group: 'people', title: 'Concluir adoção' },
+  { id: 9, group: 'network', title: 'Visão geral dos centros' },
+  { id: 5, group: 'network', title: 'Centros sem disponíveis' },
+  { id: 14, group: 'network', title: 'Redistribuir animais' },
+  { id: 10, group: 'network', title: 'Procura por raça' },
+  { id: 6, group: 'network', title: 'Raças e animais' },
 ] as const
 
 const reportGroups = [
@@ -263,32 +263,26 @@ export function AdvancedReportsPage({
 
   return (
     <div className="space-y-5">
-      <Panel title="Escolha um relatório">
-        <div className="space-y-5 px-5 pb-5">
+      <div className="rounded-xl border border-line bg-paper px-5 py-4">
+        <label htmlFor="relatorio-ativo" className={labelClass}>Relatório ou operação</label>
+        <select
+          id="relatorio-ativo"
+          value={activeReport}
+          className={`${fieldClass} mt-1.5 max-w-md`}
+          onChange={(event) => {
+            const report = reports.find(({ id }) => String(id) === event.target.value)
+            if (report) setActiveReport(report.id)
+          }}
+        >
           {reportGroups.map((group) => (
-            <section key={group.id}>
-              <h3 className="mb-2 text-[0.8125rem] font-semibold text-muted">{group.title}</h3>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                {reports.filter((report) => report.group === group.id).map((report) => {
-                  const active = activeReport === report.id
-                  return (
-                    <button
-                      key={report.id}
-                      type="button"
-                      onClick={() => setActiveReport(report.id)}
-                      aria-current={active ? 'page' : undefined}
-                      className={`min-h-[4.5rem] rounded-[0.75rem] border px-3.5 py-3 text-left transition-colors ${active ? 'border-action bg-action text-on-action shadow-selected' : 'border-line bg-paper text-ink hover:border-sky/40 hover:bg-sky-soft'}`}
-                    >
-                      <span className="block text-sm font-semibold">{report.title}</span>
-                      <span className={`mt-0.5 block text-xs leading-5 ${active ? 'text-on-action-muted' : 'text-muted'}`}>{report.detail}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </section>
+            <optgroup key={group.id} label={group.title}>
+              {reports.filter((report) => report.group === group.id).map((report) => (
+                <option key={report.id} value={report.id}>{report.title}</option>
+              ))}
+            </optgroup>
           ))}
-        </div>
-      </Panel>
+        </select>
+      </div>
 
       <div aria-live="polite">
         {refreshing && <p className="text-sm text-muted">Atualizando dados...</p>}

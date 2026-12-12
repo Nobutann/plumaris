@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import {
-  BuildingIcon, DashboardIcon, ErrorMessage, HeartIcon, MoonIcon, PawIcon, SearchIcon, SunIcon, TagIcon,
+  BuildingIcon, DashboardIcon, ErrorMessage, HeartIcon, PawIcon, SearchIcon, TagIcon,
   secondaryButtonClass,
 } from './components/ui'
-import { Logo } from './components/Brand'
 import { RefreshButton } from './components/RefreshButton'
 import { AnimalsPage } from './pages/AnimalsPage'
 import { BreedsPage } from './pages/BreedsPage'
@@ -12,8 +11,6 @@ import { CentersPage } from './pages/CentersPage'
 import { PreferencesPage } from './pages/PreferencesPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { AdvancedReportsPage } from './pages/AdvancedReportsPage'
-import { useTheme } from './theme'
-import type { Theme } from './theme'
 import type { CatalogData, DashboardFilters } from './types'
 
 type Page = 'dashboard' | 'animals' | 'breeds' | 'reports' | 'preferences' | 'centers'
@@ -36,7 +33,7 @@ const pageCopy: Record<Page, { title: string; description: string }> = {
   reports: { title: 'Relatórios', description: 'Acompanhe a rede, encontre o animal certo para cada pessoa e registre adoções.' },
 }
 
-function App() {
+function App({ onBack }: { onBack: () => void }) {
   const [page, setPage] = useState<Page>('dashboard')
   const [dashboardFilters, setDashboardFilters] = useState<DashboardFilters | null>(null)
   const [dashboardRefresh, setDashboardRefresh] = useState(0)
@@ -49,7 +46,6 @@ function App() {
   const refreshPreferences = useRef<(() => void) | null>(null)
   const [preferencesRefreshLocked, setPreferencesRefreshLocked] = useState(true)
   const [connected, setConnected] = useState<boolean | null>(null)
-  const [theme, setTheme] = useTheme()
 
   const refresh = useCallback(() => {
     catalogRequest.current?.abort()
@@ -114,10 +110,9 @@ function App() {
   return (
     <div className="min-h-screen bg-ground text-ink lg:flex">
       <aside className="border-b border-rail-line bg-rail text-rail-ink lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[15.75rem] lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3 lg:px-5 lg:pt-6 lg:pb-6">
-          <Logo />
-          <div className="lg:hidden"><ThemeToggle theme={theme} onChange={setTheme} /></div>
-        </div>
+        <button type="button" onClick={onBack} className="mx-3 my-2 min-h-11 rounded-lg px-3 text-left text-sm font-semibold text-rail-ink hover:bg-rail-hover">
+          Voltar ao painel geral
+        </button>
 
         <nav aria-label="Navegação principal" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:block lg:space-y-0.5 lg:overflow-visible lg:pb-0">
           {navigation.map(({ id, label, Icon }) => {
@@ -148,11 +143,10 @@ function App() {
               {connected ? 'Sistema online' : 'Conectando…'}
             </p>
           )}
-          <ThemeToggle theme={theme} onChange={setTheme} />
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur-md">
           <div className="mx-auto flex max-w-[80rem] flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-9">
             <div className="min-w-0">
@@ -205,28 +199,8 @@ function App() {
             <span>Plumaris 1.0.0, gestão de adoções de cães e gatos</span>
           </p>
         </footer>
-      </main>
+      </div>
     </div>
-  )
-}
-
-const themeOptions: { value: Theme; label: string; Icon: typeof SunIcon }[] = [
-  { value: 'light', label: 'Claro', Icon: SunIcon },
-  { value: 'dark', label: 'Escuro', Icon: MoonIcon },
-]
-
-function ThemeToggle({ theme, onChange }: { theme: Theme; onChange: (theme: Theme) => void }) {
-  return (
-    <fieldset className="flex shrink-0 rounded-[0.625rem] bg-rail-hover p-0.5 lg:w-full">
-      <legend className="sr-only">Tema da interface</legend>
-      {themeOptions.map(({ value, label, Icon }) => (
-        <label key={value} className={`flex min-h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-rail-accent ${theme === value ? 'bg-rail-active text-rail-active-ink shadow-rest' : 'text-rail-muted hover:text-rail-ink'}`}>
-          <input type="radio" name="tema" value={value} checked={theme === value} onChange={() => onChange(value)} className="sr-only" />
-          <Icon className="size-3.5" />
-          {label}
-        </label>
-      ))}
-    </fieldset>
   )
 }
 

@@ -72,7 +72,7 @@ function Session() {
           {user.role === 'Administrador' ? (
             <Admin />
           ) : user.role === 'Abrigo' ? (
-            <Shelter />
+              <Shelter name={user.name} />
           ) : (
             <Discovery userId={user.id} />
           )}

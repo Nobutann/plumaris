@@ -32,6 +32,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
   const gesture = useRef<{ x: number; y: number; axis: 'x' | 'y' | null; id: number } | null>(null)
   const [dx, setDx] = useState(0)
   const dragged = useRef(false)
+  const swipeCard = useRef<HTMLElement>(null)
   const load = useCallback((cursor: string | null) => {
     requestRef.current?.abort()
     const controller = new AbortController()
@@ -95,6 +96,15 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
         setDialog({ kind: 'contact', pet, contact })
       } else {
         await send<void>('/descoberta/' + pet.id + '/passar', 'PUT')
+        const card = swipeCard.current
+        if (!dialog && card?.dataset.petId === String(pet.id) &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const exit = card.animate(
+            [{ transform: getComputedStyle(card).transform }, { transform: 'translateX(-105%) rotate(-3deg)', opacity: 0 }],
+            { duration: 190, easing: 'ease-in', fill: 'forwards' },
+          )
+          await exit.finished.catch(() => {})
+        }
         setDialog(null)
         remove(pet)
       }
@@ -102,6 +112,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
       setError(message(e))
       if (!confirm) setFailedPass(pet)
     } finally {
+      setDx(0)
       lock.current = false
       setBusy(false)
     }
@@ -138,7 +149,6 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
     const g = gesture.current
     if (!g || e.pointerId !== g.id) return
     gesture.current = null
-    setDx(0)
     const shift = e.clientX - g.x
     const vertical = e.clientY - g.y
     const threshold = Math.min(92, e.currentTarget.clientWidth * 0.22)
@@ -148,9 +158,14 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
       Math.abs(shift) >= threshold
     ) {
       dragged.current = true
-      if (shift > 0) open('confirm', current)
-      else void decide(current, false)
+      if (shift < 0) {
+        setDx(shift)
+        void decide(current, false)
+        return
+      }
+      open('confirm', current)
     }
+    setDx(0)
   }
   function actions(pet: Pet) {
     return (
@@ -177,13 +192,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
   return (
     <>
       <header className="p-heading p-discovery-head">
-        <div>
-          <p className="p-kicker">Descoberta</p>
-          <h1>
-            <span className="p-wide-title">Animais para conhecer</span>
-            <span className="p-short-title">Descoberta</span>
-          </h1>
-        </div>
+        <h1>Descoberta</h1>
       </header>
       <div className="p-feed-tools">
         <div className="p-mode" aria-label="Visualização">
@@ -221,6 +230,8 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
           <article
             className="p-feature p-swipe"
             key={current.id}
+            ref={swipeCard}
+            data-pet-id={current.id}
             data-dragging={dx !== 0 || undefined}
             onClickCapture={(e) => {
               if (dragged.current && e.detail > 0 && e.currentTarget.contains(e.target as Node)) {
@@ -240,7 +251,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
             <div className="p-swipe-photo">
               <Gallery pet={current} first />
               {dx !== 0 && (
-                <span className={'p-swipe-label ' + (dx > 0 ? 'p-like' : 'p-pass')} aria-hidden="true">
+                <span key={Math.sign(dx)} className={'p-swipe-label ' + (dx > 0 ? 'p-like' : 'p-pass')} aria-hidden="true">
                   {dx > 0 ? '♡ Gostei' : '× Passar'}
                 </span>
               )}
@@ -248,7 +259,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
             <div className="p-feature-info">
               <div>
                 <p className="p-kicker">
-                  {speciesLabel(current.species)} · {sizeLabel(current.size)}
+                  {current.size ? speciesLabel(current.species) + ' · ' + sizeLabel(current.size) : speciesLabel(current.species)}
                 </p>
                 <h2>{current.name}</h2>
                 <p className="p-age">
@@ -256,6 +267,7 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
                   {current.breed ? ' · ' + current.breed : ''}
                 </p>
               </div>
+              {actions(current)}
               <div className="p-shelter-note">
                 <small>Casa de adoção</small>
                 <strong>{current.centerName}</strong>
@@ -264,7 +276,6 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
               <button className="p-link" onClick={() => open('details', current)}>
                 Ver detalhes de {current.name}
               </button>
-              {actions(current)}
             </div>
           </article>
         </div>
@@ -282,14 +293,9 @@ function Feed({ edit, userId }: { edit: () => void; userId: number }) {
                     {p.name}
                   </button>
                 </h2>
-                <p>
-                  {age(p.birthDate)} · {sizeLabel(p.size)}
-                </p>
-                <p>
-                  {[p.breed, p.weight ? Number(p.weight).toLocaleString('pt-BR') + ' kg' : '']
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
+                <p>{p.size ? speciesLabel(p.species) + ' · ' + sizeLabel(p.size) : speciesLabel(p.species)}</p>
+                <p>{age(p.birthDate)}{p.breed ? ' · ' + p.breed : ''}</p>
+                {p.weight !== null && <p>{Number(p.weight).toLocaleString('pt-BR')} kg</p>}
                 {actions(p)}
               </div>
             </article>

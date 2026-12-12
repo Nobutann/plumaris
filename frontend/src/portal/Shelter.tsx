@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { request } from '../api'
-import { sizeLabel } from '../format'
+import { normalizeSearch, sizeLabel, speciesLabel } from '../format'
 import type { Species } from '../types'
 import { age, loadBreeds, message, send, useLoad } from './model'
 import type { Pet } from './model'
@@ -223,7 +223,7 @@ function Intake({ saved, close }: { saved: () => void; close: () => void }) {
 }
 const mine = (signal: AbortSignal) => request<Pet[]>('/abrigo/animais', { signal })
 const ownContact = (signal: AbortSignal) => request<{ phone: string | null }>('/abrigo/contato', { signal })
-export default function Shelter() {
+export default function Shelter({ name }: { name: string }) {
   const [version, setVersion] = useState(0),
     [adding, setAdding] = useState(false),
     [error, setError] = useState(''),
@@ -233,31 +233,40 @@ export default function Shelter() {
   const contact = useLoad(ownContact, version)
   const [editing, setEditing] = useState(false),
     [updating, setUpdating] = useState(false)
+  const [search, setSearch] = useState('')
+  const [availability, setAvailability] = useState('')
+  const query = normalizeSearch(search.trim())
+  const matched = result.data?.filter((pet) =>
+    normalizeSearch(pet.name).includes(query) &&
+    (!availability || pet.available === (availability === 'available')),
+  )
   return (
     <>
       <header className="p-heading">
         <div>
-          <p className="p-kicker">Casa de adoção</p>
           <h1>Meus animais</h1>
+          <p className="p-shelter-name">{name}</p>
         </div>
         <button className="p-primary" onClick={() => setAdding(true)}>
           Cadastrar animal
         </button>
       </header>
-      <div className="p-contact-setting">
-        {contact.data && !contact.data.phone && (
-          <p>Cadastre o número do abrigo para que os adotantes possam consultar o contato.</p>
-        )}
-        <button
-          className="p-link"
-          onClick={() => {
-            setError('')
-            setEditing(true)
-          }}
-        >
-          Telefone do abrigo
-        </button>
-      </div>
+      {contact.data && (
+        <div className="p-contact-setting">
+          <p><strong>Contato para adoção</strong><br />
+            {contact.data.phone || 'Sem telefone cadastrado'}
+          </p>
+          <button
+            className="p-link"
+            onClick={() => {
+              setError('')
+              setEditing(true)
+            }}
+          >
+            {contact.data.phone ? 'Editar telefone' : 'Cadastrar telefone'}
+          </button>
+        </div>
+      )}
       <p className="p-notice" role="status">
         {notice}
       </p>
@@ -274,16 +283,35 @@ export default function Shelter() {
           <p>Cadastre uma foto e conte um pouco sobre o animal para apresentá-lo aos adotantes.</p>
         </div>
       )}
-      <div className="p-grid">
-        {result.data?.map((p) => (
-          <article className="p-tile" key={p.id}>
+      {!result.data && !result.error && <p role="status">Carregando animais do abrigo…</p>}
+      {Boolean(result.data?.length) && (
+        <div className="p-filters p-shelter-filters">
+          <label>Buscar animal<input type="search" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+          <label>Disponibilidade
+            <select aria-label="Disponibilidade" value={availability} onChange={(e) => setAvailability(e.target.value)}>
+              <option value="">Todas</option>
+              <option value="available">Disponíveis</option>
+              <option value="unavailable">Indisponíveis</option>
+            </select>
+          </label>
+        </div>
+      )}
+      {matched?.length === 0 && Boolean(result.data?.length) && (
+        <div className="p-empty">
+          <p role="status">Nenhum animal corresponde aos filtros.</p>
+          <button className="p-link" onClick={() => { setSearch(''); setAvailability('') }}>Limpar filtros</button>
+        </div>
+      )}
+      <div className="p-shelter-list">
+        {matched?.map((p) => (
+          <article className="p-shelter-animal" key={p.id}>
             <div className="p-tile-photo">
               <PetPhoto small pet={p} />
             </div>
             <div className="p-tile-info">
               <h2>{p.name}</h2>
               <p>
-                {age(p.birthDate)} · {sizeLabel(p.size)}
+                {[speciesLabel(p.species), age(p.birthDate), p.size && sizeLabel(p.size)].filter(Boolean).join(' · ')}
               </p>
               <p><span className={'p-availability ' + (p.available ? 'is-available' : '')}>{p.available ? 'Disponível para adoção' : 'Indisponível'}</span></p>
               <button

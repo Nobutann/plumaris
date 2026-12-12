@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { request } from '../api'
 import { PhotoZoom } from '../components/PhotoZoom'
 import { useLoad } from './model'
@@ -28,10 +28,26 @@ function wrap(value: number, length: number) {
 
 const reducedMotion = '(prefers-reduced-motion: reduce)'
 
+function coverAt(houses: Cover[][], turn: number | null) {
+  if (turn === null || houses.length === 0) return
+  const group = houses[wrap(turn, houses.length)]
+  return group[wrap(Math.floor(turn / houses.length), group.length)]
+}
+
+function coverUrl(pet: Cover | undefined, width: number) {
+  return pet
+    ? '/api/fotos/capa/' + pet.id + '?width=' + width + '&v=' + encodeURIComponent(pet.version ?? '')
+    : '/fotos/capa-yumi.webp'
+}
+
 export default function HomeGallery() {
   const { data, error } = useLoad(loadHouses)
   const houses = data ?? []
   const [turn, setTurn] = useState(0)
+  const [visible, setVisible] = useState<{ current: number | null; previous: number | null }>({
+    current: null, previous: null,
+  })
+  const incoming = useRef<HTMLImageElement>(null)
   const [playing, setPlaying] = useState(() => !matchMedia(reducedMotion).matches)
   const count = houses.length
   const canRotate = count > 1 || (houses[0]?.length ?? 0) > 1
@@ -51,15 +67,24 @@ export default function HomeGallery() {
     return () => window.clearInterval(timer)
   }, [playing, canRotate])
 
+  useEffect(() => {
+    const image = incoming.current
+    if (!image || turn === visible.current) return
+    let active = true
+    void image.decode().then(() => {
+      if (active) setVisible({ current: turn, previous: visible.current })
+    }, () => {
+      // Em caso de falha, a última foto continua visível até a próxima troca.
+    })
+    return () => { active = false }
+  }, [data, turn, visible])
+
   if (!data && !error) return <div className="p-auth-photo" aria-hidden="true" />
-  const group = count ? houses[wrap(turn, count)] : undefined
-  const pet = group && group[wrap(Math.floor(turn / count), group.length)]
+  const pet = coverAt(houses, visible.current)
   const name = pet?.name ?? 'Yumí'
   const centerName = pet?.centerName ?? 'Casa Pamala'
   const alt = name + ', da ' + centerName
-  const source = (width: number) => pet
-    ? '/api/fotos/capa/' + pet.id + '?width=' + width + '&v=' + encodeURIComponent(pet.version ?? '')
-    : '/fotos/capa-yumi.webp'
+  const layers = [...new Set([visible.previous, visible.current, ...(count ? [turn] : [])])]
   function step(delta: number) {
     setPlaying(false)
     setTurn((value) => value + delta)
@@ -72,14 +97,27 @@ export default function HomeGallery() {
         if (event.target.matches(':focus-visible')) setPlaying(false)
       }}
       onClickCapture={(event) => {
-        if ((event.target as Element).closest('.p-zoom-trigger')) setPlaying(false)
+        if ((event.target as Element).closest('.p-zoom-trigger')) {
+          setPlaying(false)
+          if (visible.current !== null) setTurn(visible.current)
+        }
       }}
     >
-      <PhotoZoom name={name} className="p-zoom-cover" renderPhoto={() => <img src={source(900)} alt={alt} />}>
-        <picture key={pet?.id ?? 'inicial'}>
-          <source media="(max-width: 760px)" srcSet={source(420)} />
-          <img src={source(900)} alt={alt} width="900" height="900" />
-        </picture>
+      <PhotoZoom name={name} className="p-zoom-cover" renderPhoto={() => <img src={coverUrl(pet, 900)} alt={alt} />}>
+        {layers.map((position) => {
+          const cover = coverAt(houses, position)
+          const current = position === visible.current
+          const pending = position === turn && !current
+          return (
+            <picture key={position ?? 'inicial'} className="p-cover-frame"
+              data-current={current || undefined} data-pending={pending || undefined}
+              aria-hidden={!current || undefined}>
+              <source media="(max-width: 760px)" srcSet={coverUrl(cover, 420)} />
+              <img ref={pending ? incoming : undefined} src={coverUrl(cover, 900)} alt={current ? alt : ''}
+                width="900" height="900" />
+            </picture>
+          )
+        })}
       </PhotoZoom>
       {canRotate && (
         <div className="p-cover-controls">
@@ -91,8 +129,10 @@ export default function HomeGallery() {
         </div>
       )}
       <figcaption aria-live={playing ? 'off' : 'polite'}>
-        <span>{centerName}</span>
-        <strong>{name}</strong>
+        <div key={name}>
+          <span>{centerName}</span>
+          <strong>{name}</strong>
+        </div>
       </figcaption>
     </figure>
   )

@@ -81,9 +81,6 @@ export default function Auth({ onEnter }: { onEnter: (user: User) => void }) {
                   ? 'Contato do abrigo'
                   : 'Suas preferências'}
           </h1>
-          {step === 'login' && (
-            <p className="p-intro">Entre para conhecer os animais ou cuidar dos cadastros do seu abrigo.</p>
-          )}
           <form onSubmit={submit}>
             {step === 'account' && (
               <fieldset className="p-fieldset">
@@ -102,19 +99,22 @@ export default function Auth({ onEnter }: { onEnter: (user: User) => void }) {
               field('name', role === 'Abrigo' ? 'Nome da instituição' : 'Nome', 'name', 120)}
             {step !== 'profile' && (
               <>
-                <label>
-                  Usuário
-                  <input
-                    autoComplete="username"
-                    required
-                    minLength={signup ? 3 : 1}
-                    maxLength={signup ? 60 : 255}
-                    pattern={signup ? '[a-zA-Z0-9._\\-]+' : undefined}
-                    title={signup ? 'Use letras, números, ponto, traço ou sublinhado.' : undefined}
-                    value={fields.username}
-                    onChange={(e) => setFields({ ...fields, username: e.target.value })}
-                  />
-                </label>
+                <div>
+                  <label>
+                    Usuário
+                    <input
+                      autoComplete="username"
+                      aria-describedby={signup ? 'regras-usuario' : undefined}
+                      required
+                      minLength={signup ? 3 : 1}
+                      maxLength={signup ? 60 : 255}
+                      pattern={signup ? '[a-zA-Z0-9._\\-]+' : undefined}
+                      value={fields.username}
+                      onChange={(e) => setFields({ ...fields, username: e.target.value })}
+                    />
+                  </label>
+                  {signup && <p className="p-hint" id="regras-usuario">Use letras, números, ponto, traço ou sublinhado.</p>}
+                </div>
                 <div>
                   <label htmlFor="senha-da-conta">Senha</label>
                   <div className="p-secret">
@@ -122,6 +122,7 @@ export default function Auth({ onEnter }: { onEnter: (user: User) => void }) {
                       id="senha-da-conta"
                       type={visible ? 'text' : 'password'}
                       autoComplete={signup ? 'new-password' : 'current-password'}
+                      aria-describedby={signup ? 'regras-senha' : undefined}
                       required
                       minLength={signup ? 8 : 1}
                       maxLength={256}
@@ -136,8 +137,8 @@ export default function Auth({ onEnter }: { onEnter: (user: User) => void }) {
                       {visible ? 'Ocultar' : 'Mostrar'}
                     </button>
                   </div>
+                  {signup && <p className="p-hint" id="regras-senha">Use pelo menos 8 caracteres na senha.</p>}
                 </div>
-                {signup && <p className="p-hint">Use pelo menos 8 caracteres na senha.</p>}
               </>
             )}
             {step === 'profile' &&

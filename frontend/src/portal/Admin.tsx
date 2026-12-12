@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { api, request } from '../api'
-import { speciesLabel, sizeLabel } from '../format'
+import { normalizeSearch, speciesLabel, sizeLabel } from '../format'
 import { ErrorBox } from './Shared'
 import { useLoad } from './model'
 import type { User } from './model'
@@ -13,7 +13,6 @@ const load = async (signal: AbortSignal) => {
   ])
   return { users, centers, animals }
 }
-const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR')
 const columns = {
   Animais: ['Animal', 'Abrigo responsável', 'Disponibilidade'],
   Abrigos: ['Instituição', 'Localidade', 'Acervo'],
@@ -39,7 +38,7 @@ export default function Admin() {
     setCenter(String(id))
   }
   function match(s: string) {
-    return normalize(s).includes(normalize(term.trim()))
+    return normalizeSearch(s).includes(normalizeSearch(term.trim()))
   }
   const animals = data?.animals.filter(
     (p) =>
@@ -67,28 +66,19 @@ export default function Admin() {
   }
   if (legacy)
     return (
-      <>
-        <button
-          className="p-outline"
-          onClick={() => {
+      <div className="p-management">
+        <Suspense fallback={<p>Carregando gestão…</p>}>
+          <Legacy onBack={() => {
             setLegacy(false)
             setVersion((v) => v + 1)
-          }}
-        >
-          Voltar ao painel geral
-        </button>
-        <Suspense fallback={<p>Carregando gestão…</p>}>
-          <Legacy />
+          }} />
         </Suspense>
-      </>
+      </div>
     )
   return (
     <>
       <header className="p-heading">
-        <div>
-          <p className="p-kicker">Administração</p>
-          <h1>Painel geral</h1>
-        </div>
+        <h1>Painel geral</h1>
         <button className="p-outline" onClick={() => setLegacy(true)}>
           Gestão e relatórios
         </button>
@@ -181,7 +171,6 @@ export default function Admin() {
       {data && results && (
         <section className="p-directory" aria-label={'Consulta de ' + tab.toLowerCase()}>
           <header className="p-directory-head">
-            <h2>{tab}</h2>
             <p role="status">{results.length.toLocaleString('pt-BR')} de {total?.toLocaleString('pt-BR')} registros</p>
             {filtered && <button className="p-link" onClick={clearFilters}>Limpar filtros</button>}
           </header>
